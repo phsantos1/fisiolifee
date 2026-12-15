@@ -26,6 +26,24 @@ import { buttonClasses } from '@/src/components/ui/Button';
 interface ContactSectionProps {
   selectedServiceId: SpecialtyId;
   onChangeServiceId: (id: SpecialtyId) => void;
+  bookingTitle?: string;
+  bookingSubtitle?: string;
+  whatsappDisplay?: string;
+  whatsappNumber?: string;
+  directGreeting?: string;
+  addressFull?: string;
+  hoursNote?: string;
+  instagramHandle?: string;
+  instagramUrl?: string;
+  mapsSearchUrl?: string;
+  onLeadCaptured?: (lead: {
+    name: string;
+    phone: string;
+    serviceName: string;
+    preferredDate: string;
+    preferredTime: string;
+    message: string;
+  }) => void;
 }
 
 interface BookingFormState {
@@ -66,11 +84,25 @@ function getTodayIsoDate(): string {
 export function ContactSection({
   selectedServiceId,
   onChangeServiceId,
+  bookingTitle = 'Agende com dados personalizados ou fale direto com a clínica.',
+  bookingSubtitle = 'Monte sua solicitação organizada por serviço, data e horário para enviar no WhatsApp, ou converse diretamente com a equipe sem preencher formulário.',
+  whatsappDisplay = CLINIC_CONFIG.contact.whatsappDisplay,
+  whatsappNumber = CLINIC_CONFIG.contact.whatsappE164,
+  directGreeting = CLINIC_CONFIG.contact.directTalkMessage,
+  addressFull = CLINIC_CONFIG.address.full,
+  hoursNote = CLINIC_CONFIG.prototypeNotice.hoursStatus,
+  instagramHandle = CLINIC_CONFIG.contact.instagramHandle,
+  instagramUrl = CLINIC_CONFIG.contact.instagramUrl,
+  mapsSearchUrl = CLINIC_CONFIG.address.mapsSearchUrl,
+  onLeadCaptured,
 }: ContactSectionProps) {
   const formId = useId();
   const sectionRef = useRef<HTMLElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
   const todayIso = useMemo(() => getTodayIsoDate(), []);
+
+  const buildCustomWa = (message: string) =>
+    `https://wa.me/${whatsappNumber || CLINIC_CONFIG.contact.whatsappE164}?text=${encodeURIComponent(message)}`;
 
   const [form, setForm] = useState<BookingFormState>({
     name: '',
@@ -176,6 +208,14 @@ export function ContactSection({
       section: 'agendamento',
       specialty: selectedSpecialty.name,
     });
+    onLeadCaptured?.({
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      serviceName: selectedSpecialty.name,
+      preferredDate: form.date,
+      preferredTime: form.time,
+      message: livePersonalizedMessage,
+    });
   };
 
   const handleCopyBooking = async () => {
@@ -191,7 +231,7 @@ export function ContactSection({
   const handleCopyPhone = async () => {
     if (typeof navigator === 'undefined' || !navigator.clipboard) return;
     try {
-      await navigator.clipboard.writeText(CLINIC_CONFIG.contact.whatsappDisplay);
+      await navigator.clipboard.writeText(whatsappDisplay);
       setCopiedPhone(true);
       setTimeout(() => setCopiedPhone(false), 2500);
     } catch {
@@ -211,11 +251,10 @@ export function ContactSection({
             Agendamento e Contato Direto
           </p>
           <h2 className="font-display text-[clamp(2.1rem,3.8vw,3.3rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-ink">
-            Agende com dados personalizados ou fale direto com a clínica.
+            {bookingTitle}
           </h2>
           <p className="text-base leading-[1.68] text-muted">
-            Monte sua solicitação organizada por serviço, data e horário para enviar no
-            WhatsApp, ou converse diretamente com a equipe sem preencher formulário.
+            {bookingSubtitle}
           </p>
         </div>
 
@@ -471,7 +510,7 @@ export function ContactSection({
 
                   <div className="flex flex-wrap items-center gap-3">
                     <a
-                      href={buildWhatsAppLink(livePersonalizedMessage)}
+                      href={buildCustomWa(livePersonalizedMessage)}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() =>
@@ -527,7 +566,7 @@ export function ContactSection({
               </div>
 
               <a
-                href={buildWhatsAppLink(CLINIC_CONFIG.contact.directTalkMessage)}
+                href={buildCustomWa(directGreeting)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() =>
@@ -547,7 +586,7 @@ export function ContactSection({
                   <div className="flex items-center gap-2.5 text-white">
                     <Phone className="h-4 w-4 text-turquoise-soft shrink-0" aria-hidden="true" />
                     <span className="font-mono tabular-nums">
-                      {CLINIC_CONFIG.contact.whatsappDisplay}
+                      {whatsappDisplay}
                     </span>
                   </div>
                   <button
@@ -570,34 +609,34 @@ export function ContactSection({
                 </div>
 
                 <a
-                  href={CLINIC_CONFIG.contact.instagramUrl}
+                  href={instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-between gap-3 text-deep-muted hover:text-white transition-colors py-1 focus-visible:outline-2 focus-visible:outline-white"
                 >
                   <span className="inline-flex items-center gap-2.5">
                     <Instagram className="h-4 w-4 text-rose-soft shrink-0" aria-hidden="true" />
-                    <span>{CLINIC_CONFIG.contact.instagramHandle}</span>
+                    <span>{instagramHandle}</span>
                   </span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
 
                 <a
-                  href={CLINIC_CONFIG.address.mapsSearchUrl}
+                  href={mapsSearchUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-start justify-between gap-3 text-deep-muted hover:text-white transition-colors py-1 focus-visible:outline-2 focus-visible:outline-white"
                 >
                   <span className="inline-flex items-start gap-2.5">
                     <MapPin className="h-4 w-4 text-turquoise-soft shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>{CLINIC_CONFIG.address.full}</span>
+                    <span>{addressFull}</span>
                   </span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                 </a>
               </div>
 
               <p className="text-xs text-deep-muted border-t border-border-deep pt-4">
-                {CLINIC_CONFIG.prototypeNotice.hoursStatus}
+                {hoursNote}
               </p>
             </div>
           </aside>

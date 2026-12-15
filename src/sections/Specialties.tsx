@@ -11,17 +11,55 @@ import { buttonClasses } from '@/src/components/ui/Button';
 import { ClinicImage } from '@/src/components/ui/ClinicImage';
 import { Butterfly } from '@/src/components/motion/Butterfly';
 
+import type { CmsService } from '@/src/cms/types';
+
 interface SpecialtiesProps {
   onSelectForBooking: (serviceId: SpecialtyId) => void;
+  cmsServices?: CmsService[];
+  whatsappNumber?: string;
 }
 
-export function Specialties({ onSelectForBooking }: SpecialtiesProps) {
-  const [selectedId, setSelectedId] = useState<SpecialtyId>(SPECIALTIES[0].id);
+const CMS_TO_SPECIALTY_ID: Record<string, SpecialtyId> = {
+  'srv-pilates': 'pilates-clinico',
+  'srv-fisioterapia': 'fisioterapia',
+  'srv-rpg': 'rpg',
+  'srv-escoliose': 'escoliose',
+  'srv-miofascial': 'liberacao-miofascial',
+};
+
+export function Specialties({
+  onSelectForBooking,
+  cmsServices,
+  whatsappNumber,
+}: SpecialtiesProps) {
+  const mergedList = SPECIALTIES.map((baseItem) => {
+    const override = cmsServices?.find(
+      (s) => CMS_TO_SPECIALTY_ID[s.id] === baseItem.id || s.name.toLowerCase() === baseItem.name.toLowerCase(),
+    );
+    if (!override) return { ...baseItem, active: true };
+    return {
+      ...baseItem,
+      name: override.name,
+      focusLabel: override.focusLabel,
+      summary: override.summary,
+      approach: override.approach,
+      image: override.image || baseItem.image,
+      active: override.active,
+    };
+  }).filter((item) => item.active);
+
+  const displayList = mergedList.length > 0 ? mergedList : SPECIALTIES;
+  const [selectedId, setSelectedId] = useState<SpecialtyId>(displayList[0].id);
   const sectionRef = useRef<HTMLElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
   const activeSpecialty =
-    SPECIALTIES.find((item) => item.id === selectedId) ?? SPECIALTIES[0];
+    displayList.find((item) => item.id === selectedId) ?? displayList[0];
+
+  const buildServiceWa = (msg: string) =>
+    whatsappNumber
+      ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`
+      : buildWhatsAppLink(msg);
 
   useGSAP(
     () => {
@@ -139,7 +177,7 @@ export function Specialties({ onSelectForBooking }: SpecialtiesProps) {
                     </button>
 
                     <a
-                      href={buildWhatsAppLink(activeSpecialty.quickQuestionMessage)}
+                      href={buildServiceWa(activeSpecialty.quickQuestionMessage)}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() =>
@@ -160,12 +198,12 @@ export function Specialties({ onSelectForBooking }: SpecialtiesProps) {
             </div>
           </div>
 
-          {/* Coluna Direita 7: Lista direta das 8 especialidades com entrada e saída por scroll */}
+          {/* Coluna Direita 7: Lista direta das especialidades com entrada e saída por scroll */}
           <div
             data-specialty-list
             className="lg:col-span-7 divide-y divide-border-subtle border-y border-border-subtle"
           >
-            {SPECIALTIES.map((item) => {
+            {displayList.map((item) => {
               const isSelected = item.id === activeSpecialty.id;
 
               return (

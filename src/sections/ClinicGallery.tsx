@@ -10,6 +10,8 @@ import { buttonClasses } from '@/src/components/ui/Button';
 import { ClinicImage } from '@/src/components/ui/ClinicImage';
 import { Butterfly } from '@/src/components/motion/Butterfly';
 
+import type { CmsPhoto } from '@/src/cms/types';
+
 type GalleryTab = 'todas' | 'clientes' | 'aparelhos';
 
 const MOVEMENT_CONCEPTS = [
@@ -21,11 +23,71 @@ const MOVEMENT_CONCEPTS = [
   { index: '06', word: 'Qualidade de vida', note: 'Autonomia percebida fora da clínica.' },
 ] as const;
 
-export function ClinicGallery() {
+interface ClinicGalleryProps {
+  cmsPhotos?: CmsPhoto[];
+  whatsappHref?: string;
+}
+
+const DEFAULT_PHOTO_IDS = new Set([
+  'photo-client-reformer',
+  'photo-client-chair',
+  'photo-cadillac',
+  'photo-reformer',
+  'photo-wall',
+  'photo-team',
+]);
+
+export function ClinicGallery({
+  cmsPhotos,
+  whatsappHref = buildWhatsAppLink(CLINIC_CONFIG.contact.directTalkMessage),
+}: ClinicGalleryProps) {
   const [activeTab, setActiveTab] = useState<GalleryTab>('todas');
   const sectionRef = useRef<HTMLElement | null>(null);
   const interactiveButterflyRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
+
+  const findPhoto = (id: string, fallbackSrc: string, fallbackTitle: string) => {
+    const match = cmsPhotos?.find((p) => p.id === id);
+    if (!match) return { visible: true, src: fallbackSrc, caption: fallbackTitle };
+    return {
+      visible: match.visible,
+      src: match.src,
+      caption: match.title,
+    };
+  };
+
+  const clientReformer = findPhoto(
+    'photo-client-reformer',
+    CLINIC_CONFIG.assets.clientReformer,
+    'Mobilidade e fortalecimento no Reformer',
+  );
+  const clientChair = findPhoto(
+    'photo-client-chair',
+    CLINIC_CONFIG.assets.clientChair,
+    'Equilíbrio, força e vitalidade na Chair',
+  );
+  const cadillacPhoto = findPhoto(
+    'photo-cadillac',
+    CLINIC_CONFIG.assets.pilatesCadillac,
+    'Trabalho de tração e estabilidade no Cadillac',
+  );
+  const reformerPhoto = findPhoto(
+    'photo-reformer',
+    CLINIC_CONFIG.assets.pilatesReformer,
+    'Equilíbrio e alinhamento postural no Reformer',
+  );
+  const wallPhoto = findPhoto(
+    'photo-wall',
+    CLINIC_CONFIG.assets.clinicWall,
+    'Foto real · Parede turquesa do estúdio em Formiga–MG',
+  );
+
+  const extraClientPhotos = (cmsPhotos ?? []).filter(
+    (p) => p.visible && !DEFAULT_PHOTO_IDS.has(p.id) && p.category === 'Clientes em prática',
+  );
+  const extraSpacePhotos = (cmsPhotos ?? []).filter(
+    (p) => p.visible && !DEFAULT_PHOTO_IDS.has(p.id) && p.category !== 'Clientes em prática',
+  );
 
   useGSAP(
     () => {
@@ -160,7 +222,7 @@ export function ClinicGallery() {
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
             className="space-y-10"
           >
-            {showClientes && (
+            {showClientes && (clientReformer.visible || clientChair.visible || extraClientPhotos.length > 0) && (
               <div className="space-y-4">
                 <div className="flex items-baseline justify-between border-b border-border-subtle pb-2.5">
                   <h3 className="font-display text-2xl font-semibold text-ink">
@@ -170,37 +232,58 @@ export function ClinicGallery() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-12 lg:gap-8">
-                  <figure className="md:col-span-6 space-y-3">
-                    <div className="rounded-fl-lg overflow-hidden border border-border-subtle bg-surface aspect-[4/4.2]">
-                      <ClinicImage
-                        src={CLINIC_CONFIG.assets.clientReformer}
-                        alt="Cliente realizando exercício de alongamento e sustentação no aparelho Reformer na Fisio Life"
-                        className="h-full w-full"
-                        imgClassName="object-cover object-center"
-                        fallbackTitle="Prática no Reformer · Fisio Life"
-                      />
-                    </div>
-                    <figcaption className="flex items-center justify-between text-xs text-muted px-1">
-                      <span>Mobilidade e fortalecimento no Reformer</span>
-                      <span className="font-mono tabular-nums text-ink/75">01</span>
-                    </figcaption>
-                  </figure>
+                  {clientReformer.visible && (
+                    <figure className="md:col-span-6 space-y-3">
+                      <div className="rounded-fl-lg overflow-hidden border border-border-subtle bg-surface aspect-[4/4.2]">
+                        <ClinicImage
+                          src={clientReformer.src}
+                          alt="Cliente realizando exercício de alongamento e sustentação no aparelho Reformer na Fisio Life"
+                          className="h-full w-full"
+                          imgClassName="object-cover object-center"
+                          fallbackTitle="Prática no Reformer · Fisio Life"
+                        />
+                      </div>
+                      <figcaption className="flex items-center justify-between text-xs text-muted px-1">
+                        <span>{clientReformer.caption}</span>
+                        <span className="font-mono tabular-nums text-ink/75">01</span>
+                      </figcaption>
+                    </figure>
+                  )}
 
-                  <figure className="md:col-span-6 space-y-3">
-                    <div className="rounded-fl-lg overflow-hidden border border-border-subtle bg-surface aspect-[4/4.2]">
-                      <ClinicImage
-                        src={CLINIC_CONFIG.assets.clientChair}
-                        alt="Aluna sorridente executando exercício de equilíbrio e força na Step Chair da Fisio Life"
-                        className="h-full w-full"
-                        imgClassName="object-cover object-[35%_52%] scale-[1.06]"
-                        fallbackTitle="Prática na Chair · Fisio Life"
-                      />
-                    </div>
-                    <figcaption className="flex items-center justify-between text-xs text-muted px-1">
-                      <span>Equilíbrio, força e vitalidade na Chair</span>
-                      <span className="font-mono tabular-nums text-ink/75">02</span>
-                    </figcaption>
-                  </figure>
+                  {clientChair.visible && (
+                    <figure className="md:col-span-6 space-y-3">
+                      <div className="rounded-fl-lg overflow-hidden border border-border-subtle bg-surface aspect-[4/4.2]">
+                        <ClinicImage
+                          src={clientChair.src}
+                          alt="Aluna sorridente executando exercício de equilíbrio e força na Step Chair da Fisio Life"
+                          className="h-full w-full"
+                          imgClassName="object-cover object-[35%_52%] scale-[1.06]"
+                          fallbackTitle="Prática na Chair · Fisio Life"
+                        />
+                      </div>
+                      <figcaption className="flex items-center justify-between text-xs text-muted px-1">
+                        <span>{clientChair.caption}</span>
+                        <span className="font-mono tabular-nums text-ink/75">02</span>
+                      </figcaption>
+                    </figure>
+                  )}
+
+                  {extraClientPhotos.map((extra) => (
+                    <figure key={extra.id} className="md:col-span-6 space-y-3">
+                      <div className="rounded-fl-lg overflow-hidden border border-border-subtle bg-surface aspect-[4/3]">
+                        <ClinicImage
+                          src={extra.src}
+                          alt={extra.alt}
+                          className="h-full w-full"
+                          imgClassName="object-cover object-center"
+                          fallbackTitle={extra.title}
+                        />
+                      </div>
+                      <figcaption className="text-xs text-muted px-1">
+                        <span className="font-semibold text-ink">{extra.title}</span> · {extra.caption}
+                      </figcaption>
+                    </figure>
+                  ))}
                 </div>
               </div>
             )}
@@ -214,39 +297,66 @@ export function ClinicGallery() {
                   <span className="font-mono text-xs text-rose">Estúdio em Formiga–MG</span>
                 </div>
 
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-start lg:gap-8">
-                  <figure className="md:col-span-7 space-y-3">
-                    <div className="rounded-fl-lg overflow-hidden border border-border-subtle bg-surface aspect-[1/1] sm:aspect-[5/4.6]">
-                      <ClinicImage
-                        src={CLINIC_CONFIG.assets.pilatesCadillac}
-                        alt="Aluna realizando exercício de tração com alças no aparelho Cadillac na Fisio Life"
-                        className="h-full w-full"
-                        imgClassName="object-cover object-[50%_54%]"
-                        fallbackTitle="Cadillac · Fisio Life"
-                      />
-                    </div>
-                    <figcaption className="flex items-center justify-between text-xs text-muted px-1">
-                      <span>Trabalho de tração e estabilidade no Cadillac</span>
-                      <span className="font-mono tabular-nums text-ink/75">03</span>
-                    </figcaption>
-                  </figure>
+                {(cadillacPhoto.visible || reformerPhoto.visible) && (
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-start lg:gap-8">
+                    {cadillacPhoto.visible && (
+                      <figure className="md:col-span-7 space-y-3">
+                        <div className="rounded-fl-lg overflow-hidden border border-border-subtle bg-surface aspect-[1/1] sm:aspect-[5/4.6]">
+                          <ClinicImage
+                            src={cadillacPhoto.src}
+                            alt="Aluna realizando exercício de tração com alças no aparelho Cadillac na Fisio Life"
+                            className="h-full w-full"
+                            imgClassName="object-cover object-[50%_54%]"
+                            fallbackTitle="Cadillac · Fisio Life"
+                          />
+                        </div>
+                        <figcaption className="flex items-center justify-between text-xs text-muted px-1">
+                          <span>{cadillacPhoto.caption}</span>
+                          <span className="font-mono tabular-nums text-ink/75">03</span>
+                        </figcaption>
+                      </figure>
+                    )}
 
-                  <figure className="md:col-span-5 space-y-3">
-                    <div className="rounded-fl-lg overflow-hidden border border-border-subtle bg-surface aspect-[3/3.9]">
-                      <ClinicImage
-                        src={CLINIC_CONFIG.assets.pilatesReformer}
-                        alt="Prática no Reformer trabalhando equilíbrio, força e alinhamento corporal"
-                        className="h-full w-full"
-                        imgClassName="object-cover object-[50%_4%]"
-                        fallbackTitle="Reformer · Fisio Life"
-                      />
-                    </div>
-                    <figcaption className="flex items-center justify-between text-xs text-muted px-1">
-                      <span>Equilíbrio e alinhamento postural no Reformer</span>
-                      <span className="font-mono tabular-nums text-ink/75">04</span>
-                    </figcaption>
-                  </figure>
-                </div>
+                    {reformerPhoto.visible && (
+                      <figure className="md:col-span-5 space-y-3">
+                        <div className="rounded-fl-lg overflow-hidden border border-border-subtle bg-surface aspect-[3/3.9]">
+                          <ClinicImage
+                            src={reformerPhoto.src}
+                            alt="Prática no Reformer trabalhando equilíbrio, força e alinhamento corporal"
+                            className="h-full w-full"
+                            imgClassName="object-cover object-[50%_4%]"
+                            fallbackTitle="Reformer · Fisio Life"
+                          />
+                        </div>
+                        <figcaption className="flex items-center justify-between text-xs text-muted px-1">
+                          <span>{reformerPhoto.caption}</span>
+                          <span className="font-mono tabular-nums text-ink/75">04</span>
+                        </figcaption>
+                      </figure>
+                    )}
+                  </div>
+                )}
+
+                {extraSpacePhotos.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {extraSpacePhotos.map((extra) => (
+                      <figure key={extra.id} className="space-y-2.5">
+                        <div className="rounded-fl-lg overflow-hidden border border-border-subtle bg-surface aspect-[4/3]">
+                          <ClinicImage
+                            src={extra.src}
+                            alt={extra.alt}
+                            className="h-full w-full"
+                            imgClassName="object-cover object-center"
+                            fallbackTitle={extra.title}
+                          />
+                        </div>
+                        <figcaption className="text-xs text-muted px-1">
+                          <span className="font-semibold text-ink">{extra.title}</span> · {extra.caption}
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                )}
 
                 {/* Destaque da Parede Turquesa Real */}
                 <div className="relative rounded-fl-lg bg-deep text-deep-ink p-6 sm:p-10 overflow-hidden">
@@ -269,7 +379,7 @@ export function ClinicGallery() {
                     <figure className="lg:col-span-5 space-y-2.5">
                       <div className="rounded-fl-md overflow-hidden border border-border-deep bg-deep-elevated aspect-[4/3.6]">
                         <ClinicImage
-                          src={CLINIC_CONFIG.assets.clinicWall}
+                          src={wallPhoto.src}
                           alt="Parede turquesa real da Fisio Life com os dizeres Movimento, Postura, Respira e Contrai"
                           className="h-full w-full"
                           imgClassName="object-cover object-center"
@@ -277,7 +387,7 @@ export function ClinicGallery() {
                         />
                       </div>
                       <figcaption className="text-xs text-deep-muted">
-                        Foto real · Parede turquesa do estúdio em Formiga–MG
+                        {wallPhoto.caption}
                       </figcaption>
                     </figure>
 
@@ -303,7 +413,7 @@ export function ClinicGallery() {
                           <span>Agendar visita ou sessão</span>
                         </a>
                         <a
-                          href={buildWhatsAppLink(CLINIC_CONFIG.contact.directTalkMessage)}
+                          href={whatsappHref}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() =>

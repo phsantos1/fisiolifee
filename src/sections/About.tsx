@@ -22,7 +22,21 @@ const CARE_VALUES = [
   },
 ] as const;
 
-export function About() {
+interface AboutProps {
+  aboutTitle?: string;
+  aboutLead?: string;
+  aboutBody?: string;
+  teamPhotoSrc?: string;
+  cityState?: string;
+}
+
+export function About({
+  aboutTitle = 'Nove anos cultivando movimento, escuta e qualidade de vida.',
+  aboutLead = 'Na Fisio Life, cada atendimento nasce da atenção individualizada.',
+  aboutBody = 'Em vez de protocolos apressados, a clínica combina fisioterapia clínica, RPG e Pilates em sessões acompanhadas de perto — respeitando o momento e os objetivos de cada pessoa.',
+  teamPhotoSrc = CLINIC_CONFIG.assets.teamPhoto,
+  cityState = CLINIC_CONFIG.cityState,
+}: AboutProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -85,7 +99,7 @@ export function About() {
               className="relative rounded-fl-lg overflow-hidden border border-border-subtle bg-surface aspect-[16/11] lg:aspect-[4/4.3]"
             >
               <ClinicImage
-                src={CLINIC_CONFIG.assets.teamPhoto}
+                src={teamPhotoSrc}
                 alt="Equipe de fisioterapeutas da clínica Fisio Life sorrindo juntas no espaço de atendimento"
                 className="h-full w-full"
                 imgClassName="object-cover object-[50%_14%]"
@@ -98,7 +112,7 @@ export function About() {
               data-about-reveal
               className="flex items-center justify-between gap-4 border-t border-border-subtle pt-4 text-xs text-muted"
             >
-              <span>Atendimento presencial em Formiga–MG</span>
+              <span>Atendimento presencial em {cityState}</span>
               <span className="font-mono tabular-nums text-turquoise font-medium">
                 9 anos de clínica
               </span>
@@ -115,16 +129,13 @@ export function About() {
                 data-about-reveal
                 className="font-display text-[clamp(2rem,3.6vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-ink"
               >
-                Nove anos cultivando movimento, escuta e qualidade de vida.
+                {aboutTitle}
               </h2>
               <p
                 data-about-reveal
                 className="max-w-[62ch] text-base leading-[1.7] text-muted"
               >
-                Na Fisio Life, cada atendimento nasce da atenção individualizada. Em
-                vez de protocolos apressados, a clínica combina fisioterapia clínica,
-                RPG e Pilates em sessões acompanhadas de perto — respeitando o momento
-                e os objetivos de cada pessoa.
+                <span className="font-medium text-ink">{aboutLead}</span> {aboutBody}
               </p>
             </div>
 

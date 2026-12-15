@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Menu, MessageCircle, X } from 'lucide-react';
+import { Lock, Menu, MessageCircle, X } from 'lucide-react';
 import { CLINIC_CONFIG, buildWhatsAppLink } from '@/src/config/clinic';
 import { trackConversionEvent } from '@/src/lib/analytics';
 import { cn } from '@/src/lib/cn';
@@ -14,7 +14,21 @@ const NAV_ITEMS = [
   { label: 'Agendar', href: '#agendamento' },
 ] as const;
 
-export function Header() {
+interface HeaderProps {
+  brandName?: string;
+  addressFull?: string;
+  whatsappHref?: string;
+  onOpenAdmin?: () => void;
+  adminUnlocked?: boolean;
+}
+
+export function Header({
+  brandName = CLINIC_CONFIG.brandName,
+  addressFull = CLINIC_CONFIG.address.full,
+  whatsappHref = buildWhatsAppLink(CLINIC_CONFIG.contact.directTalkMessage),
+  onOpenAdmin,
+  adminUnlocked = false,
+}: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -64,12 +78,12 @@ export function Header() {
             : 'bg-canvas border-border-subtle/50',
         )}
       >
-        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-8 px-5 py-3 sm:px-8">
+        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-6 px-5 py-3 sm:px-8">
           {/* Zona 1: Brand Wordmark único */}
           <a
             href="#inicio"
             className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
-            aria-label="Fisio Life — ir para o início"
+            aria-label={`${brandName} — ir para o início`}
           >
             <img
               src={CLINIC_CONFIG.assets.logo}
@@ -79,7 +93,7 @@ export function Header() {
               className="h-9 w-9 rounded-md object-contain bg-white p-0.5 border border-border-subtle"
             />
             <span className="font-display text-2xl font-semibold tracking-tight text-ink whitespace-nowrap shrink-0">
-              {CLINIC_CONFIG.brandName}
+              {brandName}
             </span>
           </a>
 
@@ -99,10 +113,22 @@ export function Header() {
             ))}
           </nav>
 
-          {/* Zona 3: 1 CTA primário direto + menu mobile */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Zona 3: Entrada discreta Painel ADM + 1 CTA primário direto + menu mobile */}
+          <div className="flex items-center gap-3.5 shrink-0">
+            {onOpenAdmin && (
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer py-1.5 px-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
+                title="Acessar painel administrativo demonstrativo"
+              >
+                <Lock className="h-3.5 w-3.5 text-turquoise" aria-hidden="true" />
+                <span>{adminUnlocked ? 'Voltar ao Painel' : 'Painel ADM'}</span>
+              </button>
+            )}
+
             <a
-              href={buildWhatsAppLink(CLINIC_CONFIG.contact.directTalkMessage)}
+              href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() =>
@@ -151,7 +177,7 @@ export function Header() {
           >
             <div className="flex items-center justify-between border-b border-border-deep pb-4">
               <span className="font-display text-2xl font-semibold text-white">
-                {CLINIC_CONFIG.brandName}
+                {brandName}
               </span>
               <button
                 ref={closeBtnRef}
@@ -186,10 +212,10 @@ export function Header() {
               ))}
             </nav>
 
-            <div className="space-y-4 border-t border-border-deep pt-5">
-              <p className="text-xs text-deep-muted">{CLINIC_CONFIG.address.full}</p>
+            <div className="space-y-3 border-t border-border-deep pt-5">
+              <p className="text-xs text-deep-muted">{addressFull}</p>
               <a
-                href={buildWhatsAppLink(CLINIC_CONFIG.contact.directTalkMessage)}
+                href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => {
@@ -204,6 +230,20 @@ export function Header() {
                 <MessageCircle className="h-4 w-4 text-turquoise" aria-hidden="true" />
                 <span>Falar direto no WhatsApp</span>
               </a>
+
+              {onOpenAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onOpenAdmin();
+                  }}
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-medium text-deep-muted hover:text-white hover:border-white/40 transition-colors cursor-pointer"
+                >
+                  <Lock className="h-3.5 w-3.5 text-turquoise-soft" aria-hidden="true" />
+                  <span>{adminUnlocked ? 'Voltar ao Painel ADM' : 'Acessar Painel ADM'}</span>
+                </button>
+              )}
             </div>
           </motion.div>
         )}

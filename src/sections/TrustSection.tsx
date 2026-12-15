@@ -54,7 +54,17 @@ const TESTIMONIAL_VIDEOS = [
   },
 ] as const;
 
-export function TrustSection() {
+interface TrustSectionProps {
+  addressFull?: string;
+  instagramHandle?: string;
+  instagramUrl?: string;
+}
+
+export function TrustSection({
+  addressFull = CLINIC_CONFIG.address.full,
+  instagramHandle = CLINIC_CONFIG.contact.instagramHandle,
+  instagramUrl = CLINIC_CONFIG.contact.instagramUrl,
+}: TrustSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -163,17 +173,17 @@ export function TrustSection() {
 
               <div className="flex items-start gap-2.5 text-xs text-muted leading-relaxed">
                 <MapPin className="h-4 w-4 text-turquoise shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{CLINIC_CONFIG.address.full}</span>
+                <span>{addressFull}</span>
               </div>
 
               <div className="flex items-center gap-2.5 text-xs text-muted">
                 <Instagram className="h-4 w-4 text-rose shrink-0" aria-hidden="true" />
-                <span>{CLINIC_CONFIG.contact.instagramHandle}</span>
+                <span>{instagramHandle}</span>
               </div>
             </div>
 
             <a
-              href={CLINIC_CONFIG.contact.instagramUrl}
+              href={instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center justify-between border-t border-border-subtle pt-3 text-xs font-semibold text-turquoise hover:text-deep transition-colors focus-visible:outline-2 focus-visible:outline-turquoise"

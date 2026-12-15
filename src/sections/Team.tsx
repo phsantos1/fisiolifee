@@ -25,9 +25,25 @@ const TEAM_PRINCIPLES = [
   },
 ] as const;
 
-export function Team() {
+interface TeamProps {
+  teamPhotoSrc?: string;
+  whatsappNumber?: string;
+}
+
+export function Team({
+  teamPhotoSrc = CLINIC_CONFIG.assets.teamPhoto,
+  whatsappNumber,
+}: TeamProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
+
+  const teamWhatsAppHref = whatsappNumber
+    ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+        'Olá! Gostaria de conversar com a equipe da Fisio Life sobre avaliação e horários.',
+      )}`
+    : buildWhatsAppLink(
+        'Olá! Gostaria de conversar com a equipe da Fisio Life sobre avaliação e horários.',
+      );
 
   useGSAP(
     () => {
@@ -106,9 +122,7 @@ export function Team() {
 
             <div data-team-reveal className="pt-2">
               <a
-                href={buildWhatsAppLink(
-                  'Olá! Gostaria de conversar com a equipe da Fisio Life sobre avaliação e horários.',
-                )}
+                href={teamWhatsAppHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() =>
@@ -130,7 +144,7 @@ export function Team() {
             <figure className="space-y-3">
               <div className="rounded-fl-lg overflow-hidden border border-border-subtle bg-surface-elevated aspect-square max-w-[540px] lg:ml-auto">
                 <ClinicImage
-                  src={CLINIC_CONFIG.assets.teamPhoto}
+                  src={teamPhotoSrc}
                   alt="As quatro profissionais da Fisio Life reunidas na clínica"
                   className="h-full w-full"
                   imgClassName="object-cover object-center"

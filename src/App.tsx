@@ -1,72 +1,526 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { MotionConfig } from 'motion/react';
+import {
+  CMS_MODULES,
+  PLAN_META,
+  countPendingSections,
+  createInitialCmsState,
+  formatNowTimestamp,
+} from '@/src/cms/initialData';
+import type {
+  CmsAppState,
+  CmsDraft,
+  CmsPublishableContent,
+  ModuleId,
+  PlanTier,
+  ToastItem,
+} from '@/src/cms/types';
 import { usePrefersReducedMotion } from '@/src/hooks/usePrefersReducedMotion';
-import { scrollToTarget, useLenis } from '@/src/hooks/useLenis';
-import type { SpecialtyId } from '@/src/data/specialties';
+import { useLenis } from '@/src/hooks/useLenis';
 import { ErrorBoundary } from '@/src/components/ui/ErrorBoundary';
-import { ScrollProgressBar } from '@/src/components/motion/ScrollProgressBar';
-import { ButterflyField } from '@/src/components/motion/ButterflyField';
-import { Header } from '@/src/components/layout/Header';
-import { Footer } from '@/src/components/layout/Footer';
-import { Hero } from '@/src/sections/Hero';
-import { Specialties } from '@/src/sections/Specialties';
-import { About } from '@/src/sections/About';
-import { ClinicGallery } from '@/src/sections/ClinicGallery';
-import { Team } from '@/src/sections/Team';
-import { TrustSection } from '@/src/sections/TrustSection';
-import { ContactSection } from '@/src/sections/ContactSection';
-import { FinalCta } from '@/src/sections/FinalCta';
+import { CmsShell } from '@/src/cms/components/CmsShell';
+import { PublicClinicWebsite } from '@/src/components/PublicClinicWebsite';
+import { DashboardModule } from '@/src/cms/modules/DashboardModule';
+import { SiteEditorModule } from '@/src/cms/modules/SiteEditorModule';
+import { ContactModule, PhotosModule } from '@/src/cms/modules/CoreContentModules';
+import { ServicesModule } from '@/src/cms/modules/ServicesModule';
+import { SettingsModule } from '@/src/cms/modules/PreviewAndPublishModules';
+import {
+  CategoriesModule,
+  ProductsModule,
+  VideosModule,
+} from '@/src/cms/modules/PremiumCatalogModules';
+import {
+  HistoryModule,
+  LeadsModule,
+  PagesModule,
+  ReportsModule,
+} from '@/src/cms/modules/PremiumOperationsModules';
 
 export default function App() {
   const reducedMotion = usePrefersReducedMotion();
-  useLenis(reducedMotion);
-  const [bookingServiceId, setBookingServiceId] = useState<SpecialtyId>('pilates-clinico');
+  const [viewMode, setViewMode] = useState<'cms' | 'site'>('site');
+  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  useLenis(reducedMotion || viewMode !== 'site');
 
-  const handleSelectForBooking = (serviceId: SpecialtyId) => {
-    setBookingServiceId(serviceId);
-    scrollToTarget('agendamento', reducedMotion);
+  const [state, setState] = useState<CmsAppState>(() => createInitialCmsState());
+  const [activeModule, setActiveModule] = useState<ModuleId>('overview');
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [viewMode]);
+
+  const pushToast = useCallback(
+    (type: ToastItem['type'], title: string, message: string) => {
+      const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      setToasts((prev) => [...prev.slice(-3), { id, type, title, message }]);
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, 4200);
+    },
+    [],
+  );
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  // Garante separação real dos planos ao trocar para Profissional
+  useEffect(() => {
+    const modDef = CMS_MODULES.find((m) => m.id === activeModule);
+    if (state.plan === 'profissional' && modDef?.tier === 'premium') {
+      setActiveModule('overview');
+    }
+  }, [state.plan, activeModule]);
+
+  const handleSelectPlan = (nextPlan: PlanTier) => {
+    if (nextPlan === state.plan) return;
+    const modDef = CMS_MODULES.find((m) => m.id === activeModule);
+    const shouldRedirect = nextPlan === 'profissional' && modDef?.tier === 'premium';
+
+    setState((prev) => ({
+      ...prev,
+      plan: nextPlan,
+    }));
+
+    if (shouldRedirect) {
+      setActiveModule('overview');
+    }
+
+    pushToast(
+      'info',
+      `${PLAN_META[nextPlan].name} (${PLAN_META[nextPlan].priceLabel})`,
+      nextPlan === 'premium'
+        ? 'Recursos extras liberados no menu e na prévia do site.'
+        : 'Exibindo apenas os recursos do Plano Profissional.',
+    );
   };
+
+  const updateWorkingSection = <K extends keyof CmsPublishableContent>(
+    key: K,
+    value: CmsPublishableContent[K],
+    moduleLabel: string,
+    summary: string,
+  ) => {
+    const timestamp = formatNowTimestamp();
+    setState((prev) => {
+      const nextWorking: CmsPublishableContent = {
+        ...prev.working,
+        [key]: value,
+      };
+      return {
+        ...prev,
+        working: nextWorking,
+        lastSavedAt: timestamp,
+        history: [
+          {
+            id: `hist-${Date.now()}`,
+            timestamp,
+            moduleLabel,
+            action: summary,
+            author: 'Demonstração local',
+            details: `Editado no ${PLAN_META[prev.plan].name}`,
+            snapshot: structuredClone(nextWorking),
+          },
+          ...prev.history.slice(0, 39),
+        ],
+      };
+    });
+  };
+
+  // Para digitação fluida no editor lado a lado sem gerar excesso de entradas repetidas no histórico
+  const updateTextsLive = (nextTexts: CmsPublishableContent['texts'], summary: string) => {
+    const timestamp = formatNowTimestamp();
+    setState((prev) => ({
+      ...prev,
+      working: { ...prev.working, texts: nextTexts },
+      lastSavedAt: timestamp,
+      history:
+        prev.history[0]?.moduleLabel === 'Editar site' &&
+        prev.history[0]?.action === summary
+          ? prev.history
+          : [
+              {
+                id: `hist-${Date.now()}`,
+                timestamp,
+                moduleLabel: 'Editar site',
+                action: summary,
+                author: 'Demonstração local',
+                details: `Editado no ${PLAN_META[prev.plan].name}`,
+                snapshot: structuredClone({ ...prev.working, texts: nextTexts }),
+              },
+              ...prev.history.slice(0, 39),
+            ],
+    }));
+  };
+
+  const handlePublishNow = () => {
+    const timestamp = formatNowTimestamp();
+    setState((prev) => ({
+      ...prev,
+      published: structuredClone(prev.working),
+      lastPublishedAt: timestamp,
+      history: [
+        {
+          id: `hist-pub-${Date.now()}`,
+          timestamp,
+          moduleLabel: 'Publicação',
+          action: 'Alterações publicadas na prévia',
+          author: 'Demonstração local',
+          details: `Publicado no ${PLAN_META[prev.plan].name}.`,
+          snapshot: structuredClone(prev.working),
+        },
+        ...prev.history.slice(0, 39),
+      ],
+    }));
+    pushToast(
+      'success',
+      'Prévia publicada',
+      'Alterações aplicadas localmente no navegador (sem banco de dados real).',
+    );
+  };
+
+  const handleSaveDraft = (name: string, note = 'Rascunho salvo no navegador.') => {
+    const timestamp = formatNowTimestamp();
+    setState((prev) => {
+      const newDraft: CmsDraft = {
+        id: `draft-${Date.now()}`,
+        name,
+        createdAt: timestamp,
+        note,
+        content: structuredClone(prev.working),
+      };
+      return {
+        ...prev,
+        drafts: [newDraft, ...prev.drafts],
+        history: [
+          {
+            id: `hist-draft-${Date.now()}`,
+            timestamp,
+            moduleLabel: 'Rascunhos',
+            action: `Rascunho "${name}" salvo`,
+            author: 'Demonstração local',
+            details: note,
+          },
+          ...prev.history.slice(0, 39),
+        ],
+      };
+    });
+    pushToast('success', 'Rascunho salvo', `"${name}" foi guardado na aba de Histórico.`);
+  };
+
+  const handleResetDemo = () => {
+    const fresh = createInitialCmsState();
+    setState((prev) => ({
+      ...fresh,
+      plan: prev.plan,
+    }));
+    setActiveModule('overview');
+    pushToast(
+      'info',
+      'Demonstração restaurada',
+      'Os textos, fotos e serviços voltaram para a versão inicial.',
+    );
+  };
+
+  const pendingCount = useMemo(() => {
+    const items = countPendingSections(state.working, state.published).filter((item) => {
+      if (state.plan === 'profissional') {
+        return [
+          'Textos do site',
+          'Fotos',
+          'Serviços',
+          'Banners',
+          'Contato e endereço',
+          'Redes sociais',
+        ].includes(item.section);
+      }
+      return true;
+    });
+    return items.filter((i) => i.changed).length;
+  }, [state.working, state.published, state.plan]);
+
+  const handleEnterCms = useCallback(
+    (selectedPlan?: PlanTier) => {
+      if (selectedPlan && selectedPlan !== state.plan) {
+        setState((prev) => ({
+          ...prev,
+          plan: selectedPlan,
+        }));
+      }
+      setAdminUnlocked(true);
+      setViewMode('cms');
+      pushToast(
+        'info',
+        'Painel Administrativo aberto',
+        'Modo de demonstração local ativo. Use "Ver site" para conferir as alterações no site.',
+      );
+    },
+    [pushToast, state.plan],
+  );
+
+  const handleLeadCaptured = useCallback(
+    (leadInput: {
+      name: string;
+      phone: string;
+      serviceName: string;
+      preferredDate: string;
+      preferredTime: string;
+      message: string;
+    }) => {
+      const timestamp = formatNowTimestamp();
+      setState((prev) => ({
+        ...prev,
+        leads: [
+          {
+            id: `lead-${Date.now()}`,
+            name: leadInput.name,
+            phone: leadInput.phone,
+            serviceName: leadInput.serviceName,
+            preferredDate: leadInput.preferredDate,
+            preferredTime: leadInput.preferredTime,
+            message: leadInput.message,
+            status: 'Novo',
+            internalNote: 'Solicitação registrada via formulário do site (demonstração local).',
+            createdAt: timestamp,
+            isDemoExample: false,
+          },
+          ...prev.leads,
+        ],
+      }));
+    },
+    [],
+  );
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-canvas text-ink selection:bg-turquoise-soft selection:text-ink">
-        <a
-          href="#conteudo-principal"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-deep focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
-        >
-          Ir para o conteúdo principal
-        </a>
+      <ErrorBoundary fallbackTitle="Não foi possível carregar o site da Fisio Life">
+        {viewMode === 'site' ? (
+          <PublicClinicWebsite
+            state={state}
+            adminUnlocked={adminUnlocked}
+            onEnterCms={handleEnterCms}
+            onLeadCaptured={handleLeadCaptured}
+          />
+        ) : (
+          <CmsShell
+            plan={state.plan}
+            activeModule={activeModule}
+            pendingCount={pendingCount}
+            toasts={toasts}
+            onDismissToast={dismissToast}
+            onSelectPlan={handleSelectPlan}
+            onSelectModule={setActiveModule}
+            onPublishNow={handlePublishNow}
+            onOpenFullSite={() => setViewMode('site')}
+          >
+            {activeModule === 'overview' && (
+              <DashboardModule
+                state={state}
+                pendingCount={pendingCount}
+                onNavigate={setActiveModule}
+                onSwitchPlan={handleSelectPlan}
+                onOpenFullSite={() => setViewMode('site')}
+              />
+            )}
 
-        <ScrollProgressBar />
-        <Header />
+            {activeModule === 'editor' && (
+              <SiteEditorModule
+                state={state}
+                onUpdateTexts={updateTextsLive}
+                onUpdateBanners={(next, summary) =>
+                  updateWorkingSection('banners', next, 'Editar site', summary)
+                }
+                onOpenFullSite={() => setViewMode('site')}
+                onNotify={pushToast}
+              />
+            )}
 
-        <ErrorBoundary fallbackTitle="Não foi possível carregar a página da Fisio Life">
-          <main id="conteudo-principal">
-            <Hero />
+            {activeModule === 'photos' && (
+              <PhotosModule
+                photos={state.working.photos}
+                onChange={(next, summary) =>
+                  updateWorkingSection('photos', next, 'Fotos', summary)
+                }
+                onNotify={pushToast}
+              />
+            )}
 
-            <Specialties onSelectForBooking={handleSelectForBooking} />
+            {activeModule === 'services' && (
+              <ServicesModule
+                services={state.working.services}
+                categories={state.working.categories}
+                onChange={(next, summary) =>
+                  updateWorkingSection('services', next, 'Serviços', summary)
+                }
+                onNotify={pushToast}
+              />
+            )}
 
-            {/* Momento narrativo de continuidade com borboleta guiada pelo scroll */}
-            <div className="mx-auto max-w-[1280px] px-5 sm:px-8 text-turquoise/60">
-              <ButterflyField preset="transition" variant="brand" />
-            </div>
+            {activeModule === 'contact' && (
+              <ContactModule
+                contact={state.working.contact}
+                socials={state.working.socials}
+                onChangeContact={(next, summary) =>
+                  updateWorkingSection('contact', next, 'Contato', summary)
+                }
+                onChangeSocials={(next, summary) =>
+                  updateWorkingSection('socials', next, 'Contato', summary)
+                }
+                onNotify={pushToast}
+              />
+            )}
 
-            <About />
-            <ClinicGallery />
-            <Team />
-            <TrustSection />
+            {activeModule === 'settings' && (
+              <SettingsModule
+                plan={state.plan}
+                state={state}
+                onSelectPlan={handleSelectPlan}
+                onPublish={handlePublishNow}
+                onResetDemo={handleResetDemo}
+                onOpenFullSite={() => setViewMode('site')}
+              />
+            )}
 
-            <ContactSection
-              selectedServiceId={bookingServiceId}
-              onChangeServiceId={setBookingServiceId}
-            />
+            {/* MÓDULOS EXCLUSIVOS PREMIUM */}
+            {state.plan === 'premium' && activeModule === 'products' && (
+              <ProductsModule
+                products={state.working.products}
+                categories={state.working.categories}
+                onChange={(next, summary) =>
+                  updateWorkingSection('products', next, 'Produtos', summary)
+                }
+                onNotify={pushToast}
+              />
+            )}
 
-            <FinalCta />
-          </main>
-        </ErrorBoundary>
+            {state.plan === 'premium' && activeModule === 'categories' && (
+              <CategoriesModule
+                categories={state.working.categories}
+                services={state.working.services}
+                products={state.working.products}
+                videos={state.working.videos}
+                onChange={(next, summary) =>
+                  updateWorkingSection('categories', next, 'Categorias', summary)
+                }
+                onNotify={pushToast}
+              />
+            )}
 
-        <Footer />
-      </div>
+            {state.plan === 'premium' && activeModule === 'videos' && (
+              <VideosModule
+                videos={state.working.videos}
+                categories={state.working.categories}
+                onChange={(next, summary) =>
+                  updateWorkingSection('videos', next, 'Vídeos', summary)
+                }
+                onNotify={pushToast}
+              />
+            )}
+
+            {state.plan === 'premium' && activeModule === 'pages' && (
+              <PagesModule
+                pages={state.working.pages}
+                onChange={(next, summary) =>
+                  updateWorkingSection('pages', next, 'Páginas', summary)
+                }
+                onNotify={pushToast}
+              />
+            )}
+
+            {state.plan === 'premium' && activeModule === 'leads' && (
+              <LeadsModule
+                leads={state.leads}
+                onChange={(nextLeads, summary) => {
+                  const timestamp = formatNowTimestamp();
+                  setState((prev) => ({
+                    ...prev,
+                    leads: nextLeads,
+                    history: [
+                      {
+                        id: `hist-lead-${Date.now()}`,
+                        timestamp,
+                        moduleLabel: 'Mensagens',
+                        action: summary,
+                        author: 'Demonstração local',
+                        details: 'Atualização de exemplo demonstrativo.',
+                      },
+                      ...prev.history.slice(0, 39),
+                    ],
+                  }));
+                }}
+                onNotify={pushToast}
+              />
+            )}
+
+            {state.plan === 'premium' && activeModule === 'history' && (
+              <HistoryModule
+                history={state.history}
+                drafts={state.drafts}
+                onRestoreSnapshot={(snapshot, label) => {
+                  const timestamp = formatNowTimestamp();
+                  setState((prev) => ({
+                    ...prev,
+                    working: structuredClone(snapshot),
+                    history: [
+                      {
+                        id: `hist-rest-${Date.now()}`,
+                        timestamp,
+                        moduleLabel: 'Histórico',
+                        action: `Versão de ${label} restaurada`,
+                        author: 'Demonstração local',
+                        details: 'Conteúdo retornado ao editor.',
+                      },
+                      ...prev.history.slice(0, 39),
+                    ],
+                  }));
+                  pushToast(
+                    'success',
+                    'Versão restaurada',
+                    `O editor voltou para a versão de ${label}.`,
+                  );
+                }}
+                onSaveCurrentAsDraft={handleSaveDraft}
+                onLoadDraft={(draft) => {
+                  const timestamp = formatNowTimestamp();
+                  setState((prev) => ({
+                    ...prev,
+                    working: structuredClone(draft.content),
+                    history: [
+                      {
+                        id: `hist-load-${Date.now()}`,
+                        timestamp,
+                        moduleLabel: 'Rascunhos',
+                        action: `Rascunho "${draft.name}" carregado`,
+                        author: 'Demonstração local',
+                        details: 'Aplicado ao editor atual.',
+                      },
+                      ...prev.history.slice(0, 39),
+                    ],
+                  }));
+                  pushToast(
+                    'success',
+                    'Rascunho carregado',
+                    `"${draft.name}" pronto para editar ou publicar.`,
+                  );
+                }}
+                onDeleteDraft={(id) => {
+                  setState((prev) => ({
+                    ...prev,
+                    drafts: prev.drafts.filter((d) => d.id !== id),
+                  }));
+                  pushToast('info', 'Rascunho removido', 'Lista atualizada.');
+                }}
+              />
+            )}
+
+            {state.plan === 'premium' && activeModule === 'reports' && (
+              <ReportsModule onNotify={pushToast} />
+            )}
+          </CmsShell>
+        )}
+      </ErrorBoundary>
     </MotionConfig>
   );
 }

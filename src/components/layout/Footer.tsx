@@ -1,4 +1,4 @@
-import { ArrowUpRight, Instagram, MapPin, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, Instagram, Lock, MapPin, MessageCircle } from 'lucide-react';
 import { CLINIC_CONFIG, buildWhatsAppLink } from '@/src/config/clinic';
 import { trackConversionEvent } from '@/src/lib/analytics';
 import { ButterflyField } from '@/src/components/motion/ButterflyField';
@@ -13,7 +13,35 @@ const FOOTER_LINKS = [
   { label: 'Agendar', href: '#agendamento' },
 ] as const;
 
-export function Footer() {
+interface FooterProps {
+  brandName?: string;
+  tagline?: string;
+  summaryText?: string;
+  cityState?: string;
+  addressFull?: string;
+  whatsappDisplay?: string;
+  whatsappHref?: string;
+  instagramHandle?: string;
+  instagramUrl?: string;
+  mapsSearchUrl?: string;
+  onOpenAdmin?: () => void;
+  adminUnlocked?: boolean;
+}
+
+export function Footer({
+  brandName = CLINIC_CONFIG.brandName,
+  tagline = CLINIC_CONFIG.tagline,
+  summaryText = 'Movimento que transforma. Cuidado que acompanha você em sessões individuais no bairro Rosário, em Formiga–MG.',
+  cityState = CLINIC_CONFIG.cityState,
+  addressFull = CLINIC_CONFIG.address.full,
+  whatsappDisplay = CLINIC_CONFIG.contact.whatsappDisplay,
+  whatsappHref = buildWhatsAppLink(),
+  instagramHandle = CLINIC_CONFIG.contact.instagramHandle,
+  instagramUrl = CLINIC_CONFIG.contact.instagramUrl,
+  mapsSearchUrl = CLINIC_CONFIG.address.mapsSearchUrl,
+  onOpenAdmin,
+  adminUnlocked = false,
+}: FooterProps) {
   return (
     <footer className="bg-deep text-deep-ink pt-16 pb-10 border-t border-border-deep">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 space-y-12">
@@ -30,16 +58,15 @@ export function Footer() {
                 />
                 <div>
                   <p className="font-display text-2xl font-semibold text-white">
-                    {CLINIC_CONFIG.brandName}
+                    {brandName}
                   </p>
-                  <p className="text-xs text-deep-muted">{CLINIC_CONFIG.tagline}</p>
+                  <p className="text-xs text-deep-muted">{tagline}</p>
                 </div>
                 <ButterflyField preset="footer" variant="light" className="ml-auto" />
               </div>
 
               <p className="text-sm leading-relaxed text-deep-muted max-w-[44ch]">
-                Movimento que transforma. Cuidado que acompanha você em sessões
-                individuais no bairro Rosário, em Formiga–MG.
+                {summaryText}
               </p>
             </div>
 
@@ -47,14 +74,14 @@ export function Footer() {
               <div className="flex items-start gap-3">
                 <MapPin className="h-4 w-4 text-rose-soft shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <p className="font-medium text-white">{CLINIC_CONFIG.cityState}</p>
-                  <p className="text-deep-muted">{CLINIC_CONFIG.address.full}</p>
+                  <p className="font-medium text-white">{cityState}</p>
+                  <p className="text-deep-muted">{addressFull}</p>
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-4 pt-2">
                 <a
-                  href={buildWhatsAppLink()}
+                  href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() =>
@@ -66,17 +93,17 @@ export function Footer() {
                   className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-white hover:text-turquoise-soft transition-colors focus-visible:outline-2 focus-visible:outline-white"
                 >
                   <MessageCircle className="h-4 w-4 text-turquoise-soft" aria-hidden="true" />
-                  <span>{CLINIC_CONFIG.contact.whatsappDisplay}</span>
+                  <span>{whatsappDisplay}</span>
                 </a>
 
                 <a
-                  href={CLINIC_CONFIG.contact.instagramUrl}
+                  href={instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-white hover:text-rose-soft transition-colors focus-visible:outline-2 focus-visible:outline-white"
                 >
                   <Instagram className="h-4 w-4 text-rose-soft" aria-hidden="true" />
-                  <span>{CLINIC_CONFIG.contact.instagramHandle}</span>
+                  <span>{instagramHandle}</span>
                 </a>
               </div>
             </div>
@@ -86,7 +113,7 @@ export function Footer() {
           <div className="lg:col-span-7 flex flex-col gap-3">
             <div className="rounded-fl-lg overflow-hidden border border-border-deep bg-deep-elevated h-[260px] sm:h-[300px]">
               <iframe
-                title={`Mapa de localização da Fisio Life em ${CLINIC_CONFIG.address.full}`}
+                title={`Mapa de localização da Fisio Life em ${addressFull}`}
                 src={CLINIC_CONFIG.address.mapsEmbedUrl}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
@@ -94,9 +121,9 @@ export function Footer() {
               />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-deep-muted">
-              <span>{CLINIC_CONFIG.address.full}</span>
+              <span>{addressFull}</span>
               <a
-                href={CLINIC_CONFIG.address.mapsSearchUrl}
+                href={mapsSearchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-medium text-white hover:text-turquoise-soft transition-colors focus-visible:outline-2 focus-visible:outline-white"
@@ -108,9 +135,9 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Navegação e Nota de Protótipo Demonstrativo */}
+        {/* Navegação, Acesso Discreto ADM e Nota */}
         <div className="border-t border-border-deep pt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <nav aria-label="Navegação do rodapé" className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
+          <nav aria-label="Navegação do rodapé" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
             {FOOTER_LINKS.map((item) => (
               <a
                 key={item.href}
@@ -120,6 +147,16 @@ export function Footer() {
                 {item.label}
               </a>
             ))}
+            {onOpenAdmin && (
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                className="inline-flex items-center gap-1.5 text-turquoise-soft hover:text-white transition-colors py-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
+              >
+                <Lock className="h-3 w-3" aria-hidden="true" />
+                <span>{adminUnlocked ? 'Voltar ao Painel ADM' : 'Área da Clínica (Painel ADM)'}</span>
+              </button>
+            )}
           </nav>
 
           <p className="text-xs text-deep-muted max-w-[54ch] sm:text-right">

@@ -37,7 +37,29 @@ const HERO_PILLARS = [
   },
 ] as const;
 
-export function Hero() {
+interface HeroProps {
+  eyebrow?: string;
+  headline?: string;
+  highlight?: string;
+  subtitle?: string;
+  primaryCtaLabel?: string;
+  cityState?: string;
+  addressFull?: string;
+  instagramHandle?: string;
+  whatsappHref?: string;
+}
+
+export function Hero({
+  eyebrow,
+  headline = 'Movimento que transforma.',
+  highlight = 'Cuidado que acompanha você.',
+  subtitle = 'Seja bem-vindo à Fisio Life em Formiga–MG. Há nove anos unimos sessões individuais de Pilates Clínico, Fisioterapia, Laserterapia, Liberação Miofascial, Drenagem, Depilação a Laser, RPG e tratamento para escoliose.',
+  primaryCtaLabel = 'Agendar horário personalizado',
+  cityState = CLINIC_CONFIG.cityState,
+  addressFull = CLINIC_CONFIG.address.full,
+  instagramHandle = CLINIC_CONFIG.contact.instagramHandle,
+  whatsappHref = buildWhatsAppLink(CLINIC_CONFIG.contact.directTalkMessage),
+}: HeroProps) {
   const scopeRef = useRef<HTMLElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -123,20 +145,26 @@ export function Hero() {
                 data-hero-stagger
                 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm font-medium text-turquoise-soft"
               >
-                <span className="text-white font-semibold">Fisio Life</span>
-                <span aria-hidden="true">·</span>
-                <span>Pilates Clínico &amp; Fisioterapia</span>
-                <span aria-hidden="true">·</span>
-                <span>{CLINIC_CONFIG.cityState}</span>
+                {eyebrow ? (
+                  <span>{eyebrow}</span>
+                ) : (
+                  <>
+                    <span className="text-white font-semibold">Fisio Life</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Pilates Clínico &amp; Fisioterapia</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{cityState}</span>
+                  </>
+                )}
               </div>
 
               <h1
                 data-hero-stagger
                 className="font-display text-[clamp(2.65rem,5.2vw,4.55rem)] font-semibold leading-[1.01] tracking-[-0.025em] text-white max-w-[16ch]"
               >
-                Movimento que transforma.{' '}
+                {headline}{' '}
                 <span className="italic font-medium text-rose-soft">
-                  Cuidado que acompanha você.
+                  {highlight}
                 </span>
               </h1>
 
@@ -144,10 +172,7 @@ export function Hero() {
                 data-hero-stagger
                 className="max-w-[54ch] text-base sm:text-[17px] leading-[1.68] text-deep-muted"
               >
-                Seja bem-vindo à Fisio Life em Formiga–MG. Há nove anos unimos
-                sessões individuais de Pilates Clínico, Fisioterapia, Laserterapia,
-                Liberação Miofascial, Drenagem, Depilação a Laser, RPG e tratamento
-                para escoliose.
+                {subtitle}
               </p>
 
               <div
@@ -165,11 +190,11 @@ export function Hero() {
                   className={buttonClasses({ variant: 'deep', size: 'lg' })}
                 >
                   <Calendar className="h-4 w-4 text-turquoise" aria-hidden="true" />
-                  <span>Agendar horário personalizado</span>
+                  <span>{primaryCtaLabel}</span>
                 </a>
 
                 <a
-                  href={buildWhatsAppLink(CLINIC_CONFIG.contact.directTalkMessage)}
+                  href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() =>
@@ -190,9 +215,9 @@ export function Hero() {
               data-hero-stagger
               className="mt-10 pt-5 border-t border-white/18 flex flex-wrap items-center justify-between gap-4 text-xs text-deep-muted"
             >
-              <span>{CLINIC_CONFIG.address.full}</span>
+              <span>{addressFull}</span>
               <span className="font-mono tabular-nums text-white/85">
-                {CLINIC_CONFIG.contact.instagramHandle}
+                {instagramHandle}
               </span>
             </div>
           </div>

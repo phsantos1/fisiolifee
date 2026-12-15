@@ -8,7 +8,17 @@ import { cn } from '@/src/lib/cn';
 import { buttonClasses } from '@/src/components/ui/Button';
 import { Butterfly } from '@/src/components/motion/Butterfly';
 
-export function FinalCta() {
+interface FinalCtaProps {
+  cityState?: string;
+  addressFull?: string;
+  whatsappHref?: string;
+}
+
+export function FinalCta({
+  cityState = CLINIC_CONFIG.cityState,
+  addressFull = CLINIC_CONFIG.address.full,
+  whatsappHref = buildWhatsAppLink(CLINIC_CONFIG.contact.directTalkMessage),
+}: FinalCtaProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -75,7 +85,7 @@ export function FinalCta() {
               <span aria-hidden="true">·</span>
               <span>{CLINIC_CONFIG.experienceYearsLabel}</span>
               <span aria-hidden="true">·</span>
-              <span>{CLINIC_CONFIG.cityState}</span>
+              <span>{cityState}</span>
             </div>
 
             <h2
@@ -128,7 +138,7 @@ export function FinalCta() {
               </a>
 
               <a
-                href={buildWhatsAppLink(CLINIC_CONFIG.contact.directTalkMessage)}
+                href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() =>
@@ -149,7 +159,7 @@ export function FinalCta() {
               data-final-cta-reveal
               className="text-xs text-deep-muted lg:text-right w-full"
             >
-              {CLINIC_CONFIG.address.full} · Atendimento presencial individualizado
+              {addressFull} · Atendimento presencial individualizado
             </p>
           </div>
         </div>
