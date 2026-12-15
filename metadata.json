@@ -1,0 +1,8 @@
+{
+  "name": "Fisio Life — Pilates e Fisioterapia",
+  "description": "Protótipo demonstrativo do site institucional da Fisio Life em Formiga–MG. Pilates Clínico, Fisioterapia, RPG, tratamento para escoliose e liberação miofascial com atendimento individualizado.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

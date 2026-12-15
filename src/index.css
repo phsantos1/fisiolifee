@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+:root {
+  /* 60% Dominant Warm Mineral Off-White Canvas (derived from Fisio Life brand) */
+  --fl-canvas: #faf7f3;
+  --fl-surface: #f2ece6;
+  --fl-surface-elevated: #ffffff;
+
+  /* Deep Teal-Navy Editorial Contrast Surfaces (Reference A + Fisio Life Brand) */
+  --fl-deep: #0d3b4f;
+  --fl-deep-elevated: #12485f;
+  --fl-deep-ink: #f7f5f2;
+  --fl-deep-muted: #b7d2dc;
+
+  /* Primary & Muted Ink on Light */
+  --fl-ink: #112a36;
+  --fl-muted: #4b6470;
+
+  /* 10% Brand Accents (Turquoise, Soft Rose, Sky Mist) */
+  --fl-turquoise: #0e7c94;
+  --fl-turquoise-vivid: #139ab4;
+  --fl-turquoise-soft: #d9eef3;
+  --fl-rose: #c96883;
+  --fl-rose-soft: #f4d6df;
+
+  /* Borders & Radii */
+  --fl-border: rgba(17, 42, 54, 0.12);
+  --fl-border-strong: rgba(17, 42, 54, 0.22);
+  --fl-border-deep: rgba(247, 245, 242, 0.16);
+
+  --fl-radius-sm: 0.375rem;
+  --fl-radius-md: 0.75rem;
+  --fl-radius-lg: 1.25rem;
+}
+
+@theme inline {
+  --color-canvas: var(--fl-canvas);
+  --color-surface: var(--fl-surface);
+  --color-surface-elevated: var(--fl-surface-elevated);
+  --color-deep: var(--fl-deep);
+  --color-deep-elevated: var(--fl-deep-elevated);
+  --color-deep-ink: var(--fl-deep-ink);
+  --color-deep-muted: var(--fl-deep-muted);
+  --color-ink: var(--fl-ink);
+  --color-muted: var(--fl-muted);
+  --color-turquoise: var(--fl-turquoise);
+  --color-turquoise-vivid: var(--fl-turquoise-vivid);
+  --color-turquoise-soft: var(--fl-turquoise-soft);
+  --color-rose: var(--fl-rose);
+  --color-rose-soft: var(--fl-rose-soft);
+  --color-border-subtle: var(--fl-border);
+  --color-border-strong: var(--fl-border-strong);
+  --color-border-deep: var(--fl-border-deep);
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
+
+  --radius-fl-sm: var(--fl-radius-sm);
+  --radius-fl-md: var(--fl-radius-md);
+  --radius-fl-lg: var(--fl-radius-lg);
+}
+
+@layer base {
+  html {
+    background-color: var(--fl-canvas);
+    color: var(--fl-ink);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--fl-canvas);
+    color: var(--fl-ink);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: var(--fl-turquoise-soft);
+    color: var(--fl-ink);
+  }
+}
+
+/* 3D Butterfly Wing Flapping Keyframes (compositor-only 3D transforms) */
+@keyframes fl-wing-left {
+  0%,
+  100% {
+    transform: rotateY(10deg) rotateZ(-2deg);
+  }
+  42% {
+    transform: rotateY(72deg) rotateZ(4deg);
+  }
+  70% {
+    transform: rotateY(22deg) rotateZ(0deg);
+  }
+}
+
+@keyframes fl-wing-right {
+  0%,
+  100% {
+    transform: rotateY(-10deg) rotateZ(2deg);
+  }
+  42% {
+    transform: rotateY(-72deg) rotateZ(-4deg);
+  }
+  70% {
+    transform: rotateY(-22deg) rotateZ(0deg);
+  }
+}
+
+@keyframes fl-body-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  45% {
+    transform: translate3d(0, -2.5px, 0);
+  }
+}
+
+.butterfly-stage {
+  perspective: 460px;
+  transform-style: preserve-3d;
+}
+
+.butterfly-wing-left {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  transform-style: preserve-3d;
+  animation: fl-wing-left var(--flap-duration, 0.56s) cubic-bezier(0.45, 0.05, 0.55, 0.95)
+    infinite;
+  animation-delay: var(--flap-delay, 0s);
+}
+
+.butterfly-wing-right {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  transform-style: preserve-3d;
+  animation: fl-wing-right var(--flap-duration, 0.56s) cubic-bezier(0.45, 0.05, 0.55, 0.95)
+    infinite;
+  animation-delay: var(--flap-delay, 0s);
+}
+
+.butterfly-body-bob {
+  animation: fl-body-bob var(--flap-duration, 0.56s) cubic-bezier(0.45, 0.05, 0.55, 0.95)
+    infinite;
+  animation-delay: var(--flap-delay, 0s);
+}
+
+.butterfly-paused .butterfly-wing-left,
+.butterfly-paused .butterfly-wing-right,
+.butterfly-paused .butterfly-body-bob {
+  animation: none !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .butterfly-wing-left,
+  .butterfly-wing-right,
+  .butterfly-body-bob {
+    animation: none !important;
+    transform: none !important;
+  }
+}
