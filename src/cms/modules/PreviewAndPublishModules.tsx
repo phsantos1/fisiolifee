@@ -1,6 +1,15 @@
 import { useState } from 'react';
-import { CheckCircle2, ExternalLink, RotateCcw, Send, ShieldCheck } from 'lucide-react';
+import {
+  CheckCircle2,
+  ExternalLink,
+  Moon,
+  RotateCcw,
+  Send,
+  ShieldCheck,
+  Sun,
+} from 'lucide-react';
 import { PLAN_META, countPendingSections } from '@/src/cms/initialData';
+import { useCmsTheme } from '@/src/cms/theme/CmsThemeContext';
 import type { CmsAppearance, CmsAppState, PlanTier } from '@/src/cms/types';
 import { cn } from '@/src/lib/cn';
 import { ConfirmDialog } from '@/src/cms/components/CmsModal';
@@ -149,6 +158,8 @@ export function AppearanceModule({
   onChange,
   onNotify,
 }: AppearanceModuleProps) {
+  const { theme: cmsTheme, setTheme: setCmsTheme } = useCmsTheme();
+
   const update = (partial: Partial<CmsAppearance>, summary: string) => {
     onChange({ ...appearance, ...partial }, summary);
     onNotify('success', 'Aparência atualizada', 'Preferência aplicada na prévia.');
@@ -159,13 +170,71 @@ export function AppearanceModule({
       <div className="space-y-0.5">
         <h2 className="text-xl font-semibold tracking-tight text-ink">Aparência</h2>
         <p className="text-xs text-muted">
-          Personalize destaques visuais mantendo a identidade oficial da Fisio Life.
+          Escolha o tema do painel administrativo e personalize destaques mantendo a identidade da Fisio Life.
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <section className="lg:col-span-7 rounded-xl border border-border-subtle bg-white p-6 space-y-6">
+          {/* Tema claro ou escuro do painel */}
           <div className="space-y-2.5">
+            <p className="text-xs font-semibold text-ink">Tema do painel administrativo</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  if (cmsTheme === 'light') return;
+                  setCmsTheme('light');
+                  onNotify('success', 'Tema claro ativado', 'O painel administrativo agora usa o tema claro.');
+                }}
+                aria-pressed={cmsTheme === 'light'}
+                className={cn(
+                  'rounded-xl border p-4 text-left transition-colors cursor-pointer flex items-start gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise',
+                  cmsTheme === 'light'
+                    ? 'border-turquoise bg-turquoise-soft/50'
+                    : 'border-border-subtle bg-[#fafbfc] hover:bg-white',
+                )}
+              >
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E1E8E8] bg-[#F5F7F7] text-[#087F83]">
+                  <Sun className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="space-y-0.5">
+                  <p className="text-xs font-semibold text-ink">Tema claro</p>
+                  <p className="text-[11px] text-muted">
+                    Fundo claro (#F5F7F7) e cartões leves (#FFFFFF)
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (cmsTheme === 'dark') return;
+                  setCmsTheme('dark');
+                  onNotify('success', 'Tema escuro ativado', 'O painel administrativo agora usa o tema escuro.');
+                }}
+                aria-pressed={cmsTheme === 'dark'}
+                className={cn(
+                  'rounded-xl border p-4 text-left transition-colors cursor-pointer flex items-start gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise',
+                  cmsTheme === 'dark'
+                    ? 'border-turquoise bg-turquoise-soft/60'
+                    : 'border-border-subtle bg-[#fafbfc] hover:bg-white',
+                )}
+              >
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#343E44] bg-[#101317] text-[#63D5C8]">
+                  <Moon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="space-y-0.5">
+                  <p className="text-xs font-semibold text-ink">Tema escuro</p>
+                  <p className="text-[11px] text-muted">
+                    Modo noturno (#101317) com turquesa suave (#63D5C8)
+                  </p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-2.5 border-t border-border-subtle pt-5">
             <p className="text-xs font-semibold text-ink">Cor de destaque nos gráficos e botões</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {(
@@ -174,13 +243,13 @@ export function AppearanceModule({
                     id: 'turquoise',
                     label: 'Turquesa Fisio Life',
                     desc: 'Principal da clínica (padrão)',
-                    swatch: '#0e7c94',
+                    swatch: 'var(--fl-turquoise)',
                   },
                   {
                     id: 'rose',
                     label: 'Rosa Suave',
                     desc: 'Tom acolhedor complementar',
-                    swatch: '#c96883',
+                    swatch: '#E9A5C2',
                   },
                 ] as const
               ).map((item) => {
@@ -198,7 +267,7 @@ export function AppearanceModule({
                     className={cn(
                       'rounded-xl border p-4 text-left transition-colors cursor-pointer flex items-start gap-3',
                       selected
-                        ? 'border-turquoise bg-turquoise-soft/20'
+                        ? 'border-turquoise bg-turquoise-soft/35'
                         : 'border-border-subtle bg-[#fafbfc] hover:bg-white',
                     )}
                   >
@@ -257,24 +326,33 @@ export function AppearanceModule({
         </section>
 
         <aside className="lg:col-span-5 rounded-xl border border-border-subtle bg-white p-6 space-y-4 h-fit">
-          <h3 className="text-sm font-semibold text-ink">Paleta oficial preservada</h3>
+          <h3 className="text-sm font-semibold text-ink">
+            {cmsTheme === 'dark' ? 'Paleta do painel · Tema escuro' : 'Paleta do painel · Tema claro'}
+          </h3>
           <p className="text-xs text-muted leading-relaxed">
-            O site institucional e o painel utilizam a paleta original da Fisio Life para manter
-            clareza e acolhimento.
+            O site público mantém a paleta original da Fisio Life, enquanto o painel alterna com conforto entre claro e escuro.
           </p>
           <div className="grid grid-cols-2 gap-2.5 text-xs">
-            {[
-              { name: 'Turquesa', hex: '#0e7c94' },
-              { name: 'Rosa suave', hex: '#c96883' },
-              { name: 'Azul profundo', hex: '#0d3b4f' },
-              { name: 'Off-white', hex: '#faf7f3' },
-            ].map((c) => (
+            {(cmsTheme === 'dark'
+              ? [
+                  { name: 'Fundo principal', hex: '#101317' },
+                  { name: 'Cards', hex: '#20262B' },
+                  { name: 'Turquesa principal', hex: '#63D5C8' },
+                  { name: 'Rosa destaque', hex: '#E9A5C2' },
+                ]
+              : [
+                  { name: 'Fundo principal', hex: '#F5F7F7' },
+                  { name: 'Cards', hex: '#FFFFFF' },
+                  { name: 'Turquesa principal', hex: '#087F83' },
+                  { name: 'Rosa destaque', hex: '#E9A5C2' },
+                ]
+            ).map((c) => (
               <div
                 key={c.name}
                 className="flex items-center gap-2.5 rounded-lg border border-border-subtle p-2.5"
               >
                 <span
-                  className="h-5 w-5 rounded border border-black/10 shrink-0"
+                  className="h-5 w-5 rounded border border-border-strong shrink-0"
                   style={{ backgroundColor: c.hex }}
                 />
                 <div className="min-w-0">

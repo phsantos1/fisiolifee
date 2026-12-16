@@ -72,25 +72,26 @@ export function TrustSection({
     () => {
       if (reducedMotion) return;
 
-      gsap.fromTo(
-        '[data-trust-reveal]',
-        { y: 40, opacity: 0, scale: 0.96 },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 0.75,
-          stagger: 0.08,
-          ease: 'expo.out',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 86%',
-            end: 'bottom 8%',
-            toggleActions: 'play reverse play reverse',
-            fastScrollEnd: true,
+      const items = gsap.utils.toArray<HTMLElement>('[data-trust-reveal]');
+      items.forEach((item) => {
+        gsap.fromTo(
+          item,
+          { y: 22, opacity: 0, scale: 0.985 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.46,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: item,
+              start: 'top 96%',
+              toggleActions: 'play none none none',
+              fastScrollEnd: true,
+            },
           },
-        },
-      );
+        );
+      });
     },
     { scope: sectionRef, dependencies: [reducedMotion] },
   );

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CLINIC_CONFIG } from '@/src/config/clinic';
+import { ScrollTrigger } from '@/src/lib/gsap';
 import { formatBrlFromCents, getEmbedUrl } from '@/src/cms/initialData';
 import type { CmsAppState, PlanTier } from '@/src/cms/types';
 import type { SpecialtyId } from '@/src/data/specialties';
@@ -48,6 +49,35 @@ export function PublicClinicWebsite({
   const [selectedServiceId, setSelectedServiceId] =
     useState<SpecialtyId>('pilates-clinico');
   const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const mainRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const mainEl = mainRef.current;
+    if (!mainEl || typeof window === 'undefined') return;
+
+    let rafId = 0;
+    const scheduleRefresh = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
+    };
+
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(scheduleRefresh)
+        : null;
+    observer?.observe(mainEl);
+
+    window.addEventListener('load', scheduleRefresh);
+    scheduleRefresh();
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      window.removeEventListener('load', scheduleRefresh);
+    };
+  }, []);
 
   const data = adminUnlocked ? state.working : state.published;
 
@@ -134,7 +164,7 @@ export function PublicClinicWebsite({
         adminUnlocked={adminUnlocked}
       />
 
-      <main>
+      <main ref={mainRef}>
         <Hero
           eyebrow={data.texts.heroEyebrow}
           headline={data.texts.heroHeadline}

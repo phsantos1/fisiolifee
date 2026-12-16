@@ -82,25 +82,26 @@ export function ClinicGallery({
     () => {
       if (reducedMotion) return;
 
-      gsap.fromTo(
-        '[data-gallery-reveal]',
-        { y: 38, opacity: 0, scale: 0.96 },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 0.75,
-          stagger: 0.07,
-          ease: 'expo.out',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 86%',
-            end: 'bottom 8%',
-            toggleActions: 'play reverse play reverse',
-            fastScrollEnd: true,
+      const items = gsap.utils.toArray<HTMLElement>('[data-gallery-reveal]');
+      items.forEach((item) => {
+        gsap.fromTo(
+          item,
+          { y: 22, opacity: 0, scale: 0.985 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.48,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: item,
+              start: 'top 96%',
+              toggleActions: 'play none none none',
+              fastScrollEnd: true,
+            },
           },
-        },
-      );
+        );
+      });
     },
     { scope: sectionRef, dependencies: [reducedMotion] },
   );

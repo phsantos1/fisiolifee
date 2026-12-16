@@ -18,6 +18,7 @@ import type {
 import { usePrefersReducedMotion } from '@/src/hooks/usePrefersReducedMotion';
 import { useLenis } from '@/src/hooks/useLenis';
 import { ErrorBoundary } from '@/src/components/ui/ErrorBoundary';
+import { CmsThemeProvider } from '@/src/cms/theme/CmsThemeContext';
 import { CmsShell } from '@/src/cms/components/CmsShell';
 import { PublicClinicWebsite } from '@/src/components/PublicClinicWebsite';
 import { DashboardModule } from '@/src/cms/modules/DashboardModule';
@@ -335,28 +336,29 @@ export default function App() {
             onLeadCaptured={handleLeadCaptured}
           />
         ) : (
-          <CmsShell
-            plan={state.plan}
-            activeModule={activeModule}
-            canGoBack={activeModule !== 'overview' || moduleHistory.length > 0}
-            pendingCount={pendingCount}
-            toasts={toasts}
-            onDismissToast={dismissToast}
-            onSelectPlan={handleSelectPlan}
-            onSelectModule={handleSelectModule}
-            onGoBack={handleGoBack}
-            onPublishNow={handlePublishNow}
-            onOpenFullSite={() => setViewMode('site')}
-          >
-            {activeModule === 'overview' && (
-              <DashboardModule
-                state={state}
-                pendingCount={pendingCount}
-                onNavigate={handleSelectModule}
-                onSwitchPlan={handleSelectPlan}
-                onOpenFullSite={() => setViewMode('site')}
-              />
-            )}
+          <CmsThemeProvider>
+            <CmsShell
+              plan={state.plan}
+              activeModule={activeModule}
+              canGoBack={activeModule !== 'overview' || moduleHistory.length > 0}
+              pendingCount={pendingCount}
+              toasts={toasts}
+              onDismissToast={dismissToast}
+              onSelectPlan={handleSelectPlan}
+              onSelectModule={handleSelectModule}
+              onGoBack={handleGoBack}
+              onPublishNow={handlePublishNow}
+              onOpenFullSite={() => setViewMode('site')}
+            >
+              {activeModule === 'overview' && (
+                <DashboardModule
+                  state={state}
+                  pendingCount={pendingCount}
+                  onNavigate={handleSelectModule}
+                  onSwitchPlan={handleSelectPlan}
+                  onOpenFullSite={() => setViewMode('site')}
+                />
+              )}
 
             {activeModule === 'editor' && (
               <SiteEditorModule
@@ -570,7 +572,8 @@ export default function App() {
             {state.plan === 'premium' && activeModule === 'reports' && (
               <ReportsModule onNotify={pushToast} />
             )}
-          </CmsShell>
+            </CmsShell>
+          </CmsThemeProvider>
         )}
       </ErrorBoundary>
     </MotionConfig>

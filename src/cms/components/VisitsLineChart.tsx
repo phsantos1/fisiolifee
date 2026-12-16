@@ -15,7 +15,7 @@ interface VisitsLineChartProps {
 
 export function VisitsLineChart({
   data,
-  accentColor = '#0e7c94',
+  accentColor = 'var(--fl-turquoise)',
 }: VisitsLineChartProps) {
   const gradientId = useId();
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -109,14 +109,14 @@ export function VisitsLineChart({
                   y1={y}
                   x2={width - padRight}
                   y2={y}
-                  stroke="rgba(17, 42, 54, 0.08)"
+                  stroke="var(--fl-chart-grid, rgba(17, 42, 54, 0.08))"
                   strokeDasharray={tick === 0 ? undefined : '3 3'}
                 />
                 <text
                   x={padLeft - 8}
                   y={y + 3.5}
                   textAnchor="end"
-                  className="fill-[#4b6470] text-[10px] font-mono tabular-nums"
+                  className="fill-muted text-[10px] font-mono tabular-nums"
                 >
                   {tick}
                 </text>
@@ -144,7 +144,8 @@ export function VisitsLineChart({
               y1={padTop}
               x2={points[hoveredIdx].x}
               y2={padTop + chartH}
-              stroke="rgba(14, 124, 148, 0.25)"
+              stroke="var(--fl-turquoise)"
+              strokeOpacity={0.32}
               strokeDasharray="3 3"
             />
           )}
@@ -159,7 +160,7 @@ export function VisitsLineChart({
                 x={p.x}
                 y={height - 6}
                 textAnchor="middle"
-                className="fill-[#4b6470] text-[10px] font-mono tabular-nums"
+                className="fill-muted text-[10px] font-mono tabular-nums"
               >
                 {p.label}
               </text>
@@ -175,7 +176,7 @@ export function VisitsLineChart({
                   cx={p.x}
                   cy={p.y}
                   r={isActive ? 4.5 : 2.5}
-                  fill={isActive ? accentColor : '#ffffff'}
+                  fill={isActive ? accentColor : 'var(--fl-surface-elevated)'}
                   stroke={accentColor}
                   strokeWidth={isActive ? 2 : 1.75}
                 />

@@ -458,6 +458,7 @@ export function SiteEditorModule({
 
           <div className="rounded-xl border border-border-subtle bg-[#f3f5f7] p-3 sm:p-4">
             <div
+              data-cms-site-preview
               className={cn(
                 'mx-auto rounded-lg border border-border-subtle bg-canvas overflow-hidden transition-all duration-200',
                 device === 'mobile' ? 'max-w-[360px]' : 'w-full',

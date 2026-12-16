@@ -51,19 +51,37 @@ export function Team({
 
       gsap.fromTo(
         '[data-team-reveal]',
-        { y: 40, opacity: 0, scale: 0.96 },
+        { y: 22, opacity: 0, scale: 0.985 },
         {
           y: 0,
           opacity: 1,
           scale: 1,
-          duration: 0.78,
-          stagger: 0.08,
-          ease: 'expo.out',
+          duration: 0.46,
+          stagger: 0.04,
+          ease: 'power3.out',
           scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 86%',
-            end: 'bottom 8%',
-            toggleActions: 'play reverse play reverse',
+            trigger: '[data-team-grid]',
+            start: 'top 96%',
+            toggleActions: 'play none none none',
+            fastScrollEnd: true,
+          },
+        },
+      );
+
+      gsap.fromTo(
+        '[data-team-photo]',
+        { y: 24, opacity: 0, scale: 0.985 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 0.52,
+          delay: 0.06,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '[data-team-grid]',
+            start: 'top 96%',
+            toggleActions: 'play none none none',
             fastScrollEnd: true,
           },
         },
@@ -79,7 +97,10 @@ export function Team({
       className="py-16 sm:py-24 lg:py-28 bg-surface/55 border-t border-border-subtle"
     >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+        <div
+          data-team-grid
+          className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12"
+        >
           {/* Coluna Esquerda 6: Texto coletivo e humano (sem inventar nomes ou registros) */}
           <div className="lg:col-span-6 space-y-7">
             <div className="space-y-3">
@@ -140,7 +161,7 @@ export function Team({
           </div>
 
           {/* Coluna Direita 6: Fotografia original completa das quatro profissionais */}
-          <div className="lg:col-span-6" data-team-reveal>
+          <div className="lg:col-span-6" data-team-photo>
             <figure className="space-y-3">
               <div className="rounded-fl-lg overflow-hidden border border-border-subtle bg-surface-elevated aspect-square max-w-[540px] lg:ml-auto">
                 <ClinicImage

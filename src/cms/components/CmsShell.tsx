@@ -17,6 +17,7 @@ import {
   LayoutDashboard,
   Menu,
   MessageSquare,
+  Moon,
   Package,
   Palette,
   PenLine,
@@ -24,14 +25,17 @@ import {
   Send,
   Settings,
   Stethoscope,
+  Sun,
   UserCog,
   Video,
   X,
 } from 'lucide-react';
 import { CLINIC_CONFIG } from '@/src/config/clinic';
 import { CMS_MODULES, PLAN_META } from '@/src/cms/initialData';
+import { useCmsTheme } from '@/src/cms/theme/CmsThemeContext';
 import type { ModuleId, PlanTier, ToastItem } from '@/src/cms/types';
 import { cn } from '@/src/lib/cn';
+import { usePrefersReducedMotion } from '@/src/hooks/usePrefersReducedMotion';
 import { Butterfly } from '@/src/components/motion/Butterfly';
 import { CmsModal } from '@/src/cms/components/CmsModal';
 
@@ -82,6 +86,8 @@ export function CmsShell({
   onOpenFullSite,
   children,
 }: CmsShellProps) {
+  const { theme: cmsTheme, toggleTheme } = useCmsTheme();
+  const reducedMotion = usePrefersReducedMotion();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -137,8 +143,14 @@ export function CmsShell({
     );
   };
 
+  const themeActionLabel =
+    cmsTheme === 'light' ? 'Alternar para tema escuro' : 'Alternar para tema claro';
+
   const renderSidebarContent = (isCompact: boolean) => (
-    <div className="flex h-full flex-col justify-between bg-white text-ink">
+    <div
+      data-cms-sidebar
+      className="flex h-full flex-col justify-between bg-white text-ink"
+    >
       {/* Cabeçalho discreto da marca */}
       <div>
         <div className="h-14 px-3.5 border-b border-border-subtle flex items-center justify-between gap-2">
@@ -260,13 +272,35 @@ export function CmsShell({
 
         <button
           type="button"
+          onClick={toggleTheme}
+          title={themeActionLabel}
+          aria-label={themeActionLabel}
+          className={cn(
+            'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-muted hover:bg-[#f4f6f7] hover:text-ink active:scale-[0.98] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise',
+            isCompact && 'justify-center px-2',
+          )}
+        >
+          {cmsTheme === 'light' ? (
+            <Sun className="h-3.5 w-3.5 text-turquoise shrink-0" aria-hidden="true" />
+          ) : (
+            <Moon className="h-3.5 w-3.5 text-turquoise shrink-0" aria-hidden="true" />
+          )}
+          {!isCompact && (
+            <span className="truncate">
+              {cmsTheme === 'light' ? 'Tema claro ativo' : 'Tema escuro ativo'}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
           onClick={() => {
             setMobileMenuOpen(false);
             onOpenFullSite();
           }}
           title="Voltar ao site público"
           className={cn(
-            'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-muted hover:bg-[#f4f6f7] hover:text-ink transition-colors cursor-pointer whitespace-nowrap',
+            'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-muted hover:bg-[#f4f6f7] hover:text-ink transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise',
             isCompact && 'justify-center px-2',
           )}
         >
@@ -281,7 +315,13 @@ export function CmsShell({
           )}
         >
           <div className="shrink-0" aria-hidden="true">
-            <Butterfly size={18} flapSpeed={1.1} variant="brand" intensity="gentle" />
+            <Butterfly
+              size={18}
+              flapSpeed={1.1}
+              variant={cmsTheme === 'dark' ? 'light' : 'brand'}
+              intensity="gentle"
+              paused={reducedMotion}
+            />
           </div>
           {!isCompact && (
             <p className="text-[11px] text-muted truncate">
@@ -294,11 +334,16 @@ export function CmsShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#f9fafb] text-ink flex flex-col lg:flex-row overflow-x-clip">
+    <div
+      data-cms-root
+      data-cms-theme={cmsTheme}
+      className="min-h-screen bg-[#f9fafb] text-ink flex flex-col lg:flex-row overflow-x-clip"
+    >
       {/* Sidebar Desktop Minimalista */}
       <aside
+        data-cms-sidebar-shell
         className={cn(
-          'hidden lg:block lg:shrink-0 lg:sticky lg:top-0 lg:h-screen border-r border-border-subtle transition-[width] duration-200',
+          'hidden lg:block lg:shrink-0 lg:sticky lg:top-0 lg:h-screen border-r border-border-subtle',
           collapsed ? 'lg:w-[72px]' : 'lg:w-[244px]',
         )}
       >
@@ -310,11 +355,12 @@ export function CmsShell({
         {mobileMenuOpen && (
           <div className="fixed inset-0 z-50 lg:hidden flex">
             <motion.div
+              data-cms-modal-backdrop
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 bg-[#112a36]/30"
+              className="fixed inset-0 bg-[#18343b]/45"
             />
             <motion.aside
               initial={{ x: '-100%' }}
@@ -340,7 +386,10 @@ export function CmsShell({
       {/* Área Principal */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar Minimalista */}
-        <header className="sticky top-0 z-30 h-auto min-h-14 border-b border-border-subtle bg-white/95 backdrop-blur-xs px-4 py-2.5 sm:px-8">
+        <header
+          data-cms-topbar
+          className="sticky top-0 z-30 h-auto min-h-14 border-b border-border-subtle bg-white/95 backdrop-blur-xs px-4 py-2.5 sm:px-8"
+        >
           <div className="mx-auto max-w-[1260px] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
@@ -428,6 +477,45 @@ export function CmsShell({
                   <span>Premium</span>
                 </button>
               </div>
+
+              {/* Botão de alternância de tema com 1 clique (Sol = Claro, Lua = Escuro) */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={themeActionLabel}
+                title={themeActionLabel}
+                aria-pressed={cmsTheme === 'dark'}
+                className="inline-flex h-9 w-9 sm:w-auto sm:px-2.5 items-center justify-center gap-1.5 rounded-lg border border-border-subtle bg-white text-xs font-medium text-ink hover:bg-[#f6f8f9] active:scale-[0.97] transition-[background-color,border-color,color,transform] duration-150 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  {cmsTheme === 'light' ? (
+                    <motion.span
+                      key="sun"
+                      initial={reducedMotion ? false : { opacity: 0, rotate: -45, scale: 0.8 }}
+                      animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                      exit={reducedMotion ? undefined : { opacity: 0, rotate: 45, scale: 0.8 }}
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                      className="inline-flex items-center justify-center text-turquoise"
+                    >
+                      <Sun className="h-4 w-4 stroke-[1.9]" aria-hidden="true" />
+                    </motion.span>
+                  ) : (
+                    <motion.span
+                      key="moon"
+                      initial={reducedMotion ? false : { opacity: 0, rotate: 45, scale: 0.8 }}
+                      animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                      exit={reducedMotion ? undefined : { opacity: 0, rotate: -45, scale: 0.8 }}
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                      className="inline-flex items-center justify-center text-turquoise"
+                    >
+                      <Moon className="h-4 w-4 stroke-[1.9]" aria-hidden="true" />
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+                <span className="hidden xl:inline text-[11px] font-medium whitespace-nowrap">
+                  {cmsTheme === 'light' ? 'Claro' : 'Escuro'}
+                </span>
+              </button>
 
               <button
                 type="button"

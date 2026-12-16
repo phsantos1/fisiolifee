@@ -1,4 +1,5 @@
 export type PlanTier = 'profissional' | 'premium';
+export type CmsTheme = 'light' | 'dark';
 
 export type ProfissionalModuleId =
   | 'overview'

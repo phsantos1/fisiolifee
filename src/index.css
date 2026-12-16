@@ -33,6 +33,175 @@
   --fl-radius-lg: 1.25rem;
 }
 
+/* ============================================================================
+   SISTEMA DE TEMAS EXCLUSIVO DA ÁREA ADMINISTRATIVA ([data-cms-root])
+   Preserva integralmente os tokens públicos em :root e [data-cms-site-preview]
+   ============================================================================ */
+[data-cms-root][data-cms-theme='light'] {
+  color-scheme: light;
+  --cms-bg: #f5f7f7;
+  --cms-bg-secondary: #ffffff;
+  --cms-card: #ffffff;
+  --cms-elevated: #f0f4f4;
+  --cms-elevated-hover: #e7eeee;
+  --cms-border: #e1e8e8;
+  --cms-border-strong: #c8d4d4;
+  --cms-text: #18343b;
+  --cms-text-muted: #64777b;
+  --cms-turquoise: #087f83;
+  --cms-turquoise-hover: #0a9398;
+  --cms-turquoise-soft: #e5f5f2;
+  --cms-rose: #e9a5c2;
+  --cms-rose-soft: rgba(233, 165, 194, 0.24);
+  --cms-on-accent: #ffffff;
+  --cms-on-rose: #18343b;
+  --cms-chart-grid: rgba(24, 52, 59, 0.09);
+  --cms-channel-muted: #64777b;
+  --cms-success-icon: #087f83;
+  --cms-backdrop: rgba(24, 52, 59, 0.48);
+}
+
+[data-cms-root][data-cms-theme='dark'] {
+  color-scheme: dark;
+  --cms-bg: #101317;
+  --cms-bg-secondary: #171c20;
+  --cms-card: #20262b;
+  --cms-elevated: #293138;
+  --cms-elevated-hover: #313b43;
+  --cms-border: #343e44;
+  --cms-border-strong: #46535b;
+  --cms-text: #f4f7f7;
+  --cms-text-muted: #a5b1b5;
+  --cms-turquoise: #63d5c8;
+  --cms-turquoise-hover: #79dfd3;
+  --cms-turquoise-soft: #173e43;
+  --cms-rose: #e9a5c2;
+  --cms-rose-soft: rgba(233, 165, 194, 0.16);
+  --cms-on-accent: #101317;
+  --cms-on-rose: #101317;
+  --cms-chart-grid: rgba(244, 247, 247, 0.1);
+  --cms-channel-muted: #a5b1b5;
+  --cms-success-icon: #63d5c8;
+  --cms-backdrop: rgba(6, 9, 12, 0.74);
+}
+
+[data-cms-root] {
+  background-color: var(--cms-bg);
+  color: var(--cms-text);
+  --fl-canvas: var(--cms-bg);
+  --fl-surface: var(--cms-elevated);
+  --fl-surface-elevated: var(--cms-card);
+  --fl-ink: var(--cms-text);
+  --fl-muted: var(--cms-text-muted);
+  --fl-turquoise: var(--cms-turquoise);
+  --fl-turquoise-vivid: var(--cms-turquoise-hover);
+  --fl-turquoise-soft: var(--cms-turquoise-soft);
+  --fl-rose: var(--cms-rose);
+  --fl-rose-soft: var(--cms-rose-soft);
+  --fl-border: var(--cms-border);
+  --fl-border-strong: var(--cms-border-strong);
+  --fl-chart-grid: var(--cms-chart-grid);
+  --fl-channel-deep: var(--cms-channel-muted);
+}
+
+/* Superfícies secundárias (sidebar, barra superior e painéis principais) */
+[data-cms-root] :where([data-cms-sidebar]) {
+  background-color: var(--cms-bg-secondary);
+}
+
+[data-cms-root] :where([data-cms-topbar]) {
+  background-color: color-mix(in srgb, var(--cms-bg-secondary) 94%, transparent);
+}
+
+[data-cms-root] :where(.bg-\[\#f9fafb\]) {
+  background-color: var(--cms-bg);
+}
+
+/* Cards, modais, tabelas e recipientes brancos */
+[data-cms-root] :where(.bg-white):not(img):not([data-cms-site-preview], [data-cms-site-preview] *) {
+  background-color: var(--cms-card);
+}
+
+[data-cms-root] :where(.bg-white\/95):not([data-cms-site-preview], [data-cms-site-preview] *) {
+  background-color: color-mix(in srgb, var(--cms-bg-secondary) 94%, transparent);
+}
+
+/* Superfícies elevadas, campos, cabeçalhos de tabela e áreas auxiliares */
+[data-cms-root] :where(.bg-\[\#fafbfc\], .bg-\[\#f8f9fa\], .bg-\[\#f7f8fa\], .bg-\[\#f4f6f7\], .bg-\[\#f3f5f7\], .bg-\[\#f1f4f6\], .bg-surface):not([data-cms-site-preview], [data-cms-site-preview] *) {
+  background-color: var(--cms-elevated);
+}
+
+[data-cms-root] :where(.hover\:bg-\[\#f6f8f9\], .hover\:bg-\[\#f4f6f7\], .hover\:bg-\[\#f3f5f7\], .hover\:bg-\[\#fafbfc\], .hover\:bg-surface):not([data-cms-site-preview], [data-cms-site-preview] *):hover {
+  background-color: var(--cms-elevated-hover);
+}
+
+[data-cms-root] :where(.hover\:bg-white):not([data-cms-site-preview], [data-cms-site-preview] *):hover {
+  background-color: var(--cms-elevated);
+}
+
+/* Contraste acessível em botões e acentos dentro do CMS */
+[data-cms-root] :where(.bg-turquoise):not([data-cms-site-preview], [data-cms-site-preview] *) {
+  background-color: var(--cms-turquoise);
+}
+
+[data-cms-root] :where(.bg-turquoise.text-white):not([data-cms-site-preview], [data-cms-site-preview] *) {
+  color: var(--cms-on-accent);
+}
+
+[data-cms-root] :where(.bg-rose.text-white):not([data-cms-site-preview], [data-cms-site-preview] *) {
+  color: var(--cms-on-rose);
+}
+
+[data-cms-root] :where(.text-deep):not([data-cms-site-preview], [data-cms-site-preview] *) {
+  color: var(--cms-turquoise);
+}
+
+[data-cms-root] :where(.text-emerald-700) {
+  color: var(--cms-success-icon);
+}
+
+[data-cms-root] :where([data-cms-modal-backdrop]) {
+  background-color: var(--cms-backdrop);
+}
+
+/* Transição suave e sem deslocamento de layout */
+[data-cms-root],
+[data-cms-root] :where(aside, header, main, section, article, form, table, thead, tbody, tr, th, td, input, select, textarea, button, a, label, [role='dialog']) {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-cms-root] :where(aside[data-cms-sidebar-shell]) {
+  transition-property: width, background-color, border-color, color;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cms-root],
+  [data-cms-root] * {
+    transition-duration: 0ms !important;
+  }
+}
+
+/* Pré-visualização embutida do site público permanece fiel ao tema público claro */
+[data-cms-site-preview] {
+  color-scheme: light;
+  --fl-canvas: #faf7f3;
+  --fl-surface: #f2ece6;
+  --fl-surface-elevated: #ffffff;
+  --fl-ink: #112a36;
+  --fl-muted: #4b6470;
+  --fl-turquoise: #0e7c94;
+  --fl-turquoise-vivid: #139ab4;
+  --fl-turquoise-soft: #d9eef3;
+  --fl-rose: #c96883;
+  --fl-rose-soft: #f4d6df;
+  --fl-border: rgba(17, 42, 54, 0.12);
+  --fl-border-strong: rgba(17, 42, 54, 0.22);
+}
+
 @theme inline {
   --color-canvas: var(--fl-canvas);
   --color-surface: var(--fl-surface);

@@ -45,10 +45,10 @@ const ANALYTICS_BY_PERIOD: Record<
       { label: '15/12', fullDate: '15 de dez', visits: 49, whatsappClicks: 5 },
     ],
     channels: [
-      { label: 'WhatsApp', count: 31, color: '#0e7c94' },
-      { label: 'Formulário do site', count: 14, color: '#139ab4' },
-      { label: 'Instagram', count: 11, color: '#c96883' },
-      { label: 'Telefone', count: 6, color: '#0d3b4f' },
+      { label: 'WhatsApp', count: 31, color: 'var(--fl-turquoise)' },
+      { label: 'Formulário do site', count: 14, color: 'var(--fl-turquoise-vivid)' },
+      { label: 'Instagram', count: 11, color: 'var(--fl-rose)' },
+      { label: 'Telefone', count: 6, color: 'var(--fl-channel-deep)' },
     ],
   },
   '30d': {
@@ -71,10 +71,10 @@ const ANALYTICS_BY_PERIOD: Record<
       { label: '15/12', fullDate: '15 de dez', visits: 56, whatsappClicks: 7 },
     ],
     channels: [
-      { label: 'WhatsApp', count: 126, color: '#0e7c94' },
-      { label: 'Formulário do site', count: 54, color: '#139ab4' },
-      { label: 'Instagram', count: 38, color: '#c96883' },
-      { label: 'Telefone', count: 22, color: '#0d3b4f' },
+      { label: 'WhatsApp', count: 126, color: 'var(--fl-turquoise)' },
+      { label: 'Formulário do site', count: 54, color: 'var(--fl-turquoise-vivid)' },
+      { label: 'Instagram', count: 38, color: 'var(--fl-rose)' },
+      { label: 'Telefone', count: 22, color: 'var(--fl-channel-deep)' },
     ],
   },
   '90d': {
@@ -99,10 +99,10 @@ const ANALYTICS_BY_PERIOD: Record<
       { label: 'Dez S2', fullDate: 'Semana 2 · Dez', visits: 345, whatsappClicks: 39 },
     ],
     channels: [
-      { label: 'WhatsApp', count: 368, color: '#0e7c94' },
-      { label: 'Formulário do site', count: 148, color: '#139ab4' },
-      { label: 'Instagram', count: 109, color: '#c96883' },
-      { label: 'Telefone', count: 64, color: '#0d3b4f' },
+      { label: 'WhatsApp', count: 368, color: 'var(--fl-turquoise)' },
+      { label: 'Formulário do site', count: 148, color: 'var(--fl-turquoise-vivid)' },
+      { label: 'Instagram', count: 109, color: 'var(--fl-rose)' },
+      { label: 'Telefone', count: 64, color: 'var(--fl-channel-deep)' },
     ],
   },
 };
@@ -271,7 +271,9 @@ export function DashboardModule({
           <VisitsLineChart
             data={current.series}
             accentColor={
-              working.appearance.accentPreference === 'rose' ? '#c96883' : '#0e7c94'
+              working.appearance.accentPreference === 'rose'
+                ? 'var(--fl-rose)'
+                : 'var(--fl-turquoise)'
             }
           />
         </section>

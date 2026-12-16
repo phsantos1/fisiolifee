@@ -137,20 +137,37 @@ export function ContactSection({
       if (reducedMotion) return;
 
       gsap.fromTo(
-        '[data-booking-reveal]',
-        { y: 42, opacity: 0, scale: 0.97 },
+        '[data-booking-header]',
+        { y: 20, opacity: 0, scale: 0.985 },
         {
           y: 0,
           opacity: 1,
           scale: 1,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: 'expo.out',
+          duration: 0.44,
+          ease: 'power3.out',
           scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 86%',
-            end: 'bottom 8%',
-            toggleActions: 'play reverse play reverse',
+            trigger: '[data-booking-header]',
+            start: 'top 96%',
+            toggleActions: 'play none none none',
+            fastScrollEnd: true,
+          },
+        },
+      );
+
+      gsap.fromTo(
+        '[data-booking-reveal]',
+        { y: 24, opacity: 0, scale: 0.985 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 0.48,
+          stagger: 0.06,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '[data-booking-grid]',
+            start: 'top 96%',
+            toggleActions: 'play none none none',
             fastScrollEnd: true,
           },
         },
@@ -246,7 +263,7 @@ export function ContactSection({
       className="py-10 sm:py-14 lg:py-16 bg-surface/65 overflow-x-clip"
     >
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 space-y-6">
-        <div data-booking-reveal className="max-w-[64ch] space-y-2">
+        <div data-booking-header className="max-w-[64ch] space-y-2">
           <p className="text-sm font-medium text-turquoise">
             Agendamento e Contato Direto
           </p>
@@ -258,7 +275,10 @@ export function ContactSection({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+        <div
+          data-booking-grid
+          className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8"
+        >
           {/* Coluna Esquerda (7 cols): Área de Agendamento Personalizado compacta */}
           <div
             data-booking-reveal

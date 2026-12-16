@@ -26,24 +26,20 @@ export function FinalCta({
     () => {
       if (reducedMotion) return;
 
-      const root = sectionRef.current;
-      if (!root) return;
-
       gsap.fromTo(
         '[data-final-cta-reveal]',
-        { y: 40, opacity: 0, scale: 0.96 },
+        { y: 20, opacity: 0, scale: 0.985 },
         {
           y: 0,
           opacity: 1,
           scale: 1,
-          duration: 0.82,
-          stagger: 0.09,
-          ease: 'expo.out',
+          duration: 0.46,
+          stagger: 0.045,
+          ease: 'power3.out',
           scrollTrigger: {
-            trigger: root,
-            start: 'top 86%',
-            end: 'bottom 8%',
-            toggleActions: 'play reverse play reverse',
+            trigger: '[data-final-cta-content]',
+            start: 'top 97%',
+            toggleActions: 'play none none none',
             fastScrollEnd: true,
           },
         },
@@ -74,7 +70,7 @@ export function FinalCta({
         <div className="absolute inset-0 bg-gradient-to-t from-deep/90 via-transparent to-deep/65" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8">
+      <div data-final-cta-content className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end lg:gap-12">
           <div className="lg:col-span-7 space-y-5">
             <div
