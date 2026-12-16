@@ -24,7 +24,11 @@ import { DashboardModule } from '@/src/cms/modules/DashboardModule';
 import { SiteEditorModule } from '@/src/cms/modules/SiteEditorModule';
 import { ContactModule, PhotosModule } from '@/src/cms/modules/CoreContentModules';
 import { ServicesModule } from '@/src/cms/modules/ServicesModule';
-import { SettingsModule } from '@/src/cms/modules/PreviewAndPublishModules';
+import {
+  AppearanceModule,
+  ProfileAccessModule,
+  SettingsModule,
+} from '@/src/cms/modules/PreviewAndPublishModules';
 import {
   CategoriesModule,
   ProductsModule,
@@ -45,11 +49,12 @@ export default function App() {
 
   const [state, setState] = useState<CmsAppState>(() => createInitialCmsState());
   const [activeModule, setActiveModule] = useState<ModuleId>('overview');
+  const [moduleHistory, setModuleHistory] = useState<ModuleId[]>([]);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [viewMode]);
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [viewMode, activeModule]);
 
   const pushToast = useCallback(
     (type: ToastItem['type'], title: string, message: string) => {
@@ -66,11 +71,35 @@ export default function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  const handleSelectModule = useCallback(
+    (nextModule: ModuleId) => {
+      if (nextModule === activeModule) return;
+      setModuleHistory((prev) => [...prev.slice(-15), activeModule]);
+      setActiveModule(nextModule);
+    },
+    [activeModule],
+  );
+
+  const handleGoBack = useCallback(() => {
+    if (moduleHistory.length > 0) {
+      const prevModule = moduleHistory[moduleHistory.length - 1];
+      setModuleHistory((prev) => prev.slice(0, -1));
+      setActiveModule(prevModule);
+      return;
+    }
+    if (activeModule !== 'overview') {
+      setActiveModule('overview');
+      return;
+    }
+    setViewMode('site');
+  }, [activeModule, moduleHistory]);
+
   // Garante separação real dos planos ao trocar para Profissional
   useEffect(() => {
     const modDef = CMS_MODULES.find((m) => m.id === activeModule);
     if (state.plan === 'profissional' && modDef?.tier === 'premium') {
       setActiveModule('overview');
+      setModuleHistory([]);
     }
   }, [state.plan, activeModule]);
 
@@ -86,6 +115,7 @@ export default function App() {
 
     if (shouldRedirect) {
       setActiveModule('overview');
+      setModuleHistory([]);
     }
 
     pushToast(
@@ -234,6 +264,7 @@ export default function App() {
           'Banners',
           'Contato e endereço',
           'Redes sociais',
+          'Aparência visual',
         ].includes(item.section);
       }
       return true;
@@ -307,11 +338,13 @@ export default function App() {
           <CmsShell
             plan={state.plan}
             activeModule={activeModule}
+            canGoBack={activeModule !== 'overview' || moduleHistory.length > 0}
             pendingCount={pendingCount}
             toasts={toasts}
             onDismissToast={dismissToast}
             onSelectPlan={handleSelectPlan}
-            onSelectModule={setActiveModule}
+            onSelectModule={handleSelectModule}
+            onGoBack={handleGoBack}
             onPublishNow={handlePublishNow}
             onOpenFullSite={() => setViewMode('site')}
           >
@@ -319,7 +352,7 @@ export default function App() {
               <DashboardModule
                 state={state}
                 pendingCount={pendingCount}
-                onNavigate={setActiveModule}
+                onNavigate={handleSelectModule}
                 onSwitchPlan={handleSelectPlan}
                 onOpenFullSite={() => setViewMode('site')}
               />
@@ -332,6 +365,8 @@ export default function App() {
                 onUpdateBanners={(next, summary) =>
                   updateWorkingSection('banners', next, 'Editar site', summary)
                 }
+                onNavigate={handleSelectModule}
+                onPublishNow={handlePublishNow}
                 onOpenFullSite={() => setViewMode('site')}
                 onNotify={pushToast}
               />
@@ -341,7 +376,7 @@ export default function App() {
               <PhotosModule
                 photos={state.working.photos}
                 onChange={(next, summary) =>
-                  updateWorkingSection('photos', next, 'Fotos', summary)
+                  updateWorkingSection('photos', next, 'Fotos e imagens', summary)
                 }
                 onNotify={pushToast}
               />
@@ -376,9 +411,26 @@ export default function App() {
               <SettingsModule
                 plan={state.plan}
                 state={state}
-                onSelectPlan={handleSelectPlan}
                 onPublish={handlePublishNow}
                 onResetDemo={handleResetDemo}
+                onOpenFullSite={() => setViewMode('site')}
+              />
+            )}
+
+            {activeModule === 'appearance' && (
+              <AppearanceModule
+                appearance={state.working.appearance}
+                onChange={(next, summary) =>
+                  updateWorkingSection('appearance', next, 'Aparência', summary)
+                }
+                onNotify={pushToast}
+              />
+            )}
+
+            {activeModule === 'profile' && (
+              <ProfileAccessModule
+                plan={state.plan}
+                onSelectPlan={handleSelectPlan}
                 onOpenFullSite={() => setViewMode('site')}
               />
             )}

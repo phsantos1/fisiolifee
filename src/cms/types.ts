@@ -6,7 +6,9 @@ export type ProfissionalModuleId =
   | 'photos'
   | 'services'
   | 'contact'
-  | 'settings';
+  | 'settings'
+  | 'appearance'
+  | 'profile';
 
 export type PremiumModuleId =
   | 'products'
@@ -19,10 +21,13 @@ export type PremiumModuleId =
 
 export type ModuleId = ProfissionalModuleId | PremiumModuleId;
 
+export type SidebarGroupId = 'gerenciamento' | 'configuracoes' | 'premium';
+
 export interface CmsModuleDefinition {
   id: ModuleId;
   label: string;
   tier: PlanTier;
+  group: SidebarGroupId;
 }
 
 export interface CmsTexts {
@@ -175,6 +180,13 @@ export interface CmsDraft {
   content: CmsPublishableContent;
 }
 
+export interface CmsAppearance {
+  accentPreference: 'turquoise' | 'rose';
+  heroOverlayOpacity: 'suave' | 'equilibrado';
+  showWelcomeBadge: boolean;
+  showClinicMapPreview: boolean;
+}
+
 export interface CmsPublishableContent {
   texts: CmsTexts;
   photos: CmsPhoto[];
@@ -186,6 +198,7 @@ export interface CmsPublishableContent {
   products: CmsProduct[];
   videos: CmsVideo[];
   pages: CmsPage[];
+  appearance: CmsAppearance;
 }
 
 export interface CmsAppState {

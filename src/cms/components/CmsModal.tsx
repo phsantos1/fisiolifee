@@ -74,7 +74,7 @@ export function CmsModal({
           >
             <div className="flex items-start justify-between gap-4 border-b border-border-subtle px-6 py-4">
               <div className="space-y-0.5">
-                <h2 id="cms-modal-title" className="font-display text-2xl font-semibold text-ink">
+                <h2 id="cms-modal-title" className="text-base font-semibold tracking-tight text-ink">
                   {title}
                 </h2>
                 {subtitle && <p className="text-xs text-muted">{subtitle}</p>}
@@ -84,7 +84,7 @@ export function CmsModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Fechar janela"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border-subtle text-muted hover:bg-surface hover:text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-turquoise"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border-subtle text-muted hover:bg-surface hover:text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-turquoise"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -93,7 +93,7 @@ export function CmsModal({
             <div className="overflow-y-auto px-6 py-5 space-y-5">{children}</div>
 
             {footer && (
-              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border-subtle bg-canvas/60 px-6 py-3.5">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-border-subtle bg-canvas/50 px-6 py-3.5">
                 {footer}
               </div>
             )}
@@ -101,5 +101,62 @@ export function CmsModal({
         </div>
       )}
     </AnimatePresence>
+  );
+}
+
+interface ConfirmDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  title: string;
+  description: string;
+  confirmLabel?: string;
+  tone?: 'danger' | 'primary';
+}
+
+export function ConfirmDialog({
+  open,
+  onClose,
+  onConfirm,
+  title,
+  description,
+  confirmLabel = 'Confirmar',
+  tone = 'danger',
+}: ConfirmDialogProps) {
+  return (
+    <CmsModal
+      open={open}
+      onClose={onClose}
+      title={title}
+      size="md"
+      footer={
+        <>
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-9 rounded-lg border border-border-subtle bg-white px-4 py-1.5 text-xs font-medium text-ink hover:bg-canvas transition-colors cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onConfirm();
+              onClose();
+            }}
+            className={cn(
+              'min-h-9 rounded-lg px-4 py-1.5 text-xs font-semibold text-white transition-opacity cursor-pointer',
+              tone === 'danger'
+                ? 'bg-rose hover:opacity-95'
+                : 'bg-turquoise hover:bg-turquoise-vivid',
+            )}
+          >
+            {confirmLabel}
+          </button>
+        </>
+      }
+    >
+      <p className="text-sm leading-relaxed text-muted">{description}</p>
+    </CmsModal>
   );
 }

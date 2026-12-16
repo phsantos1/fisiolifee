@@ -47,19 +47,21 @@ export const PLAN_META: Record<
 };
 
 export const CMS_MODULES: readonly CmsModuleDefinition[] = [
-  { id: 'overview', label: 'Visão geral', tier: 'profissional' },
-  { id: 'editor', label: 'Editar site', tier: 'profissional' },
-  { id: 'photos', label: 'Fotos', tier: 'profissional' },
-  { id: 'services', label: 'Serviços', tier: 'profissional' },
-  { id: 'contact', label: 'Contato', tier: 'profissional' },
-  { id: 'settings', label: 'Configurações', tier: 'profissional' },
-  { id: 'products', label: 'Produtos', tier: 'premium' },
-  { id: 'categories', label: 'Categorias', tier: 'premium' },
-  { id: 'videos', label: 'Vídeos', tier: 'premium' },
-  { id: 'pages', label: 'Páginas', tier: 'premium' },
-  { id: 'leads', label: 'Mensagens', tier: 'premium' },
-  { id: 'history', label: 'Histórico', tier: 'premium' },
-  { id: 'reports', label: 'Indicadores', tier: 'premium' },
+  { id: 'overview', label: 'Visão geral', tier: 'profissional', group: 'gerenciamento' },
+  { id: 'editor', label: 'Editar site', tier: 'profissional', group: 'gerenciamento' },
+  { id: 'photos', label: 'Fotos e imagens', tier: 'profissional', group: 'gerenciamento' },
+  { id: 'services', label: 'Serviços', tier: 'profissional', group: 'gerenciamento' },
+  { id: 'contact', label: 'Contato', tier: 'profissional', group: 'gerenciamento' },
+  { id: 'settings', label: 'Configurações gerais', tier: 'profissional', group: 'configuracoes' },
+  { id: 'appearance', label: 'Aparência', tier: 'profissional', group: 'configuracoes' },
+  { id: 'profile', label: 'Perfil e acesso', tier: 'profissional', group: 'configuracoes' },
+  { id: 'products', label: 'Produtos', tier: 'premium', group: 'premium' },
+  { id: 'categories', label: 'Categorias', tier: 'premium', group: 'premium' },
+  { id: 'videos', label: 'Vídeos', tier: 'premium', group: 'premium' },
+  { id: 'pages', label: 'Páginas', tier: 'premium', group: 'premium' },
+  { id: 'leads', label: 'Mensagens', tier: 'premium', group: 'premium' },
+  { id: 'history', label: 'Histórico', tier: 'premium', group: 'premium' },
+  { id: 'reports', label: 'Indicadores', tier: 'premium', group: 'premium' },
 ];
 
 export function createInitialPublishableContent(): CmsPublishableContent {
@@ -425,6 +427,12 @@ export function createInitialPublishableContent(): CmsPublishableContent {
         updatedAt: '12/12/2026',
       },
     ],
+    appearance: {
+      accentPreference: 'turquoise',
+      heroOverlayOpacity: 'equilibrado',
+      showWelcomeBadge: true,
+      showClinicMapPreview: true,
+    },
   };
 }
 
@@ -616,6 +624,10 @@ export function countPendingSections(
     {
       section: 'Redes sociais',
       changed: JSON.stringify(working.socials) !== JSON.stringify(published.socials),
+    },
+    {
+      section: 'Aparência visual',
+      changed: JSON.stringify(working.appearance) !== JSON.stringify(published.appearance),
     },
     {
       section: 'Produtos (Premium)',

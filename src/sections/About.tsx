@@ -163,37 +163,6 @@ export function About({
             </div>
           </div>
         </div>
-
-        {/* Faixa editorial conceitual conectando o símbolo da borboleta à leveza do movimento */}
-        <div
-          data-about-reveal
-          className="mt-14 sm:mt-16 pt-10 border-t border-border-subtle grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-center"
-        >
-          <figure className="lg:col-span-7 space-y-2.5">
-            <div className="rounded-fl-lg overflow-hidden border border-border-subtle bg-surface aspect-[16/9]">
-              <ClinicImage
-                src={CLINIC_CONFIG.assets.editorialButterfly}
-                alt="Composição editorial ilustrativa de pétalas translúcidas em turquesa e rosa suave refletindo asas sob luz natural"
-                className="h-full w-full"
-                imgClassName="object-cover object-center"
-                fallbackTitle="Leveza e movimento · Fisio Life"
-              />
-            </div>
-            <figcaption className="text-xs text-muted">
-              Composição conceitual ilustrativa inspirada no símbolo orgânico da Fisio Life.
-            </figcaption>
-          </figure>
-
-          <div className="lg:col-span-5 space-y-3 lg:pl-4">
-            <p className="font-mono text-xs text-turquoise font-medium">
-              Conceito da marca
-            </p>
-            <blockquote className="font-display text-2xl sm:text-3xl leading-snug text-ink italic">
-              “Assim como a borboleta da marca, cada progresso nasce de movimentos
-              leves, consistentes e respeitosos com o próprio corpo.”
-            </blockquote>
-          </div>
-        </div>
       </div>
     </section>
   );

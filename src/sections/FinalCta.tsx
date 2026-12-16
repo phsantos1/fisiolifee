@@ -147,7 +147,7 @@ export function FinalCta({
                     section: 'final_cta',
                   })
                 }
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/30 bg-[#0D3B4F]/85 px-6 py-3 text-[15px] font-medium text-white whitespace-nowrap shrink-0 hover:bg-white/15 hover:border-white/55 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex max-w-full min-h-12 items-center justify-center gap-2 rounded-full border border-white/30 bg-[#0D3B4F]/85 px-4 sm:px-6 py-3 text-sm sm:text-[15px] font-medium text-white text-center whitespace-normal sm:whitespace-nowrap shrink-0 hover:bg-white/15 hover:border-white/55 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <MessageCircle className="h-4 w-4 text-turquoise-soft" aria-hidden="true" />
                 <span>Falar direto no WhatsApp</span>

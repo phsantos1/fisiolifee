@@ -13,18 +13,19 @@ interface BaseProps {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-turquoise text-white border border-transparent hover:bg-deep active:bg-ink shadow-xs',
+    'bg-turquoise text-white border border-transparent [@media(hover:hover)]:hover:bg-deep active:bg-turquoise-vivid active:scale-[0.98] shadow-xs',
   secondary:
-    'bg-surface text-ink border border-border-strong hover:bg-turquoise-soft/60 hover:border-turquoise/50',
+    'bg-surface text-ink border border-border-strong [@media(hover:hover)]:hover:bg-turquoise-soft/60 [@media(hover:hover)]:hover:border-turquoise/50 active:scale-[0.98]',
   outline:
-    'bg-transparent text-ink border border-border-strong hover:bg-surface hover:border-ink/40',
-  deep: 'bg-white text-deep border border-transparent hover:bg-turquoise-soft hover:text-ink',
-  ghost: 'bg-transparent text-ink border border-transparent hover:bg-surface/80',
+    'bg-transparent text-ink border border-border-strong [@media(hover:hover)]:hover:bg-surface [@media(hover:hover)]:hover:border-ink/40 active:bg-surface/80 active:scale-[0.98]',
+  deep: 'bg-white text-deep border border-transparent [@media(hover:hover)]:hover:bg-turquoise-soft [@media(hover:hover)]:hover:text-ink active:scale-[0.98]',
+  ghost:
+    'bg-transparent text-ink border border-transparent [@media(hover:hover)]:hover:bg-surface/80 active:scale-[0.98]',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  md: 'min-h-11 px-5 py-2.5 text-sm',
-  lg: 'min-h-12 px-6 py-3 text-[15px]',
+  md: 'min-h-11 px-4 sm:px-5 py-2 text-sm',
+  lg: 'min-h-11 sm:min-h-12 px-5 sm:px-6 py-2.5 text-sm sm:text-[15px]',
 };
 
 export function buttonClasses({
@@ -37,9 +38,10 @@ export function buttonClasses({
   className?: string;
 }) {
   return cn(
-    'inline-flex items-center justify-center gap-2.5 rounded-full font-medium',
-    'whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150',
-    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise',
+    'inline-flex max-w-full items-center justify-center gap-2 sm:gap-2.5 rounded-full font-medium text-center',
+    'whitespace-normal sm:whitespace-nowrap shrink-0 cursor-pointer select-none',
+    'transition-[background-color,color,border-color,transform] duration-150',
+    'focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise',
     'disabled:cursor-not-allowed disabled:opacity-55',
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],

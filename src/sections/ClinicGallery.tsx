@@ -1,14 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Calendar, MessageCircle } from 'lucide-react';
-import { CLINIC_CONFIG, buildWhatsAppLink } from '@/src/config/clinic';
+import { CLINIC_CONFIG } from '@/src/config/clinic';
 import { gsap, useGSAP } from '@/src/lib/gsap';
-import { trackConversionEvent } from '@/src/lib/analytics';
 import { usePrefersReducedMotion } from '@/src/hooks/usePrefersReducedMotion';
 import { cn } from '@/src/lib/cn';
-import { buttonClasses } from '@/src/components/ui/Button';
 import { ClinicImage } from '@/src/components/ui/ClinicImage';
-import { Butterfly } from '@/src/components/motion/Butterfly';
 
 import type { CmsPhoto } from '@/src/cms/types';
 
@@ -39,11 +35,9 @@ const DEFAULT_PHOTO_IDS = new Set([
 
 export function ClinicGallery({
   cmsPhotos,
-  whatsappHref = buildWhatsAppLink(CLINIC_CONFIG.contact.directTalkMessage),
 }: ClinicGalleryProps) {
   const [activeTab, setActiveTab] = useState<GalleryTab>('todas');
   const sectionRef = useRef<HTMLElement | null>(null);
-  const interactiveButterflyRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
   const findPhoto = (id: string, fallbackSrc: string, fallbackTitle: string) => {
@@ -75,11 +69,6 @@ export function ClinicGallery({
     'photo-reformer',
     CLINIC_CONFIG.assets.pilatesReformer,
     'Equilíbrio e alinhamento postural no Reformer',
-  );
-  const wallPhoto = findPhoto(
-    'photo-wall',
-    CLINIC_CONFIG.assets.clinicWall,
-    'Foto real · Parede turquesa do estúdio em Formiga–MG',
   );
 
   const extraClientPhotos = (cmsPhotos ?? []).filter(
@@ -115,46 +104,6 @@ export function ClinicGallery({
     },
     { scope: sectionRef, dependencies: [reducedMotion] },
   );
-
-  // Borboleta interativa na área do ambiente real da clínica
-  useEffect(() => {
-    const stage = sectionRef.current;
-    const target = interactiveButterflyRef.current;
-    if (!stage || !target || reducedMotion || typeof window === 'undefined') return;
-
-    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (!canHover) return;
-
-    const xTo = gsap.quickTo(target, 'x', { duration: 0.85, ease: 'power3.out' });
-    const yTo = gsap.quickTo(target, 'y', { duration: 0.85, ease: 'power3.out' });
-    const rotTo = gsap.quickTo(target, 'rotate', { duration: 0.7, ease: 'power2.out' });
-
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = stage.getBoundingClientRect();
-      const relX = (e.clientX - (rect.left + rect.width * 0.5)) / rect.width;
-      const relY = (e.clientY - (rect.top + rect.height * 0.5)) / rect.height;
-
-      xTo(gsap.utils.clamp(-48, 48, relX * 88));
-      yTo(gsap.utils.clamp(-30, 30, relY * 56));
-      rotTo(gsap.utils.clamp(-14, 14, relX * 20));
-    };
-
-    const onPointerLeave = () => {
-      xTo(0);
-      yTo(0);
-      rotTo(0);
-    };
-
-    stage.addEventListener('pointermove', onPointerMove, { passive: true });
-    stage.addEventListener('pointerleave', onPointerLeave, { passive: true });
-
-    return () => {
-      stage.removeEventListener('pointermove', onPointerMove);
-      stage.removeEventListener('pointerleave', onPointerLeave);
-      gsap.killTweensOf(target);
-      gsap.set(target, { clearProps: 'x,y,rotate' });
-    };
-  }, [reducedMotion]);
 
   const showClientes = activeTab === 'todas' || activeTab === 'clientes';
   const showAparelhos = activeTab === 'todas' || activeTab === 'aparelhos';
@@ -358,79 +307,6 @@ export function ClinicGallery({
                   </div>
                 )}
 
-                {/* Destaque da Parede Turquesa Real */}
-                <div className="relative rounded-fl-lg bg-deep text-deep-ink p-6 sm:p-10 overflow-hidden">
-                  <div
-                    ref={interactiveButterflyRef}
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-4 right-5 z-20 will-change-transform"
-                  >
-                    <Butterfly
-                      size={62}
-                      flapSpeed={0.54}
-                      direction="left"
-                      variant="light"
-                      intensity="expressive"
-                      paused={reducedMotion}
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-                    <figure className="lg:col-span-5 space-y-2.5">
-                      <div className="rounded-fl-md overflow-hidden border border-border-deep bg-deep-elevated aspect-[4/3.6]">
-                        <ClinicImage
-                          src={wallPhoto.src}
-                          alt="Parede turquesa real da Fisio Life com os dizeres Movimento, Postura, Respira e Contrai"
-                          className="h-full w-full"
-                          imgClassName="object-cover object-center"
-                          fallbackTitle="Movimento · Postura · Respira · Contrai"
-                        />
-                      </div>
-                      <figcaption className="text-xs text-deep-muted">
-                        {wallPhoto.caption}
-                      </figcaption>
-                    </figure>
-
-                    <div className="lg:col-span-7 space-y-5">
-                      <p className="text-xs font-mono text-rose-soft">
-                        Ambiente Real · Formiga–MG
-                      </p>
-                      <h3 className="font-display text-3xl sm:text-4xl font-semibold text-white leading-tight">
-                        Movimento, Postura, Respira e Contrai em sessões individuais.
-                      </h3>
-                      <p className="text-sm sm:text-base leading-relaxed text-deep-muted max-w-[56ch]">
-                        Cada detalhe do espaço — da recepção acolhedora à parede
-                        turquesa, ao espelho de apoio postural e às salas reservadas de
-                        Fisioterapia e Pilates — favorece calma, concentração e evolução
-                        segura.
-                      </p>
-                      <div className="flex flex-wrap gap-3 pt-1">
-                        <a
-                          href="#agendamento"
-                          className={buttonClasses({ variant: 'deep', size: 'md' })}
-                        >
-                          <Calendar className="h-4 w-4 text-turquoise" aria-hidden="true" />
-                          <span>Agendar visita ou sessão</span>
-                        </a>
-                        <a
-                          href={whatsappHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() =>
-                            trackConversionEvent('whatsapp_handoff', {
-                              cta_id: 'gallery_space_whatsapp',
-                              section: 'fotos',
-                            })
-                          }
-                          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm font-medium text-white hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-white"
-                        >
-                          <MessageCircle className="h-4 w-4 text-turquoise-soft" aria-hidden="true" />
-                          <span>Falar no WhatsApp</span>
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
               </div>
             )}
           </motion.div>

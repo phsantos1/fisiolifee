@@ -178,7 +178,7 @@ export function ButterflyField({
       <div
         ref={scopeRef}
         aria-hidden="true"
-        className={`pointer-events-none select-none relative h-14 sm:h-16 flex items-center justify-center overflow-visible ${className}`}
+        className={`pointer-events-none select-none relative h-14 sm:h-16 flex items-center justify-center overflow-x-clip ${className}`}
       >
         <svg
           viewBox="0 0 600 60"

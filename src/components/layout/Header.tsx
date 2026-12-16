@@ -78,11 +78,11 @@ export function Header({
             : 'bg-canvas border-border-subtle/50',
         )}
       >
-        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-6 px-5 py-3 sm:px-8">
+        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-2.5 sm:gap-6 px-4 py-3 sm:px-8">
           {/* Zona 1: Brand Wordmark único */}
           <a
             href="#inicio"
-            className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
+            className="inline-flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
             aria-label={`${brandName} — ir para o início`}
           >
             <img
@@ -90,9 +90,9 @@ export function Header({
               alt=""
               aria-hidden="true"
               referrerPolicy="no-referrer"
-              className="h-9 w-9 rounded-md object-contain bg-white p-0.5 border border-border-subtle"
+              className="h-8 w-8 sm:h-9 sm:w-9 rounded-md object-contain bg-white p-0.5 border border-border-subtle shrink-0"
             />
-            <span className="font-display text-2xl font-semibold tracking-tight text-ink whitespace-nowrap shrink-0">
+            <span className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-ink whitespace-nowrap">
               {brandName}
             </span>
           </a>
@@ -114,16 +114,16 @@ export function Header({
           </nav>
 
           {/* Zona 3: Entrada discreta Painel ADM + 1 CTA primário direto + menu mobile */}
-          <div className="flex items-center gap-3.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
             {onOpenAdmin && (
               <button
                 type="button"
                 onClick={onOpenAdmin}
-                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer py-1.5 px-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer py-2 px-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
                 title="Acessar painel administrativo demonstrativo"
               >
-                <Lock className="h-3.5 w-3.5 text-turquoise" aria-hidden="true" />
-                <span>{adminUnlocked ? 'Voltar ao Painel' : 'Painel ADM'}</span>
+                <Lock className="h-3.5 w-3.5 text-turquoise shrink-0" aria-hidden="true" />
+                <span>{adminUnlocked ? 'Painel' : 'Painel ADM'}</span>
               </button>
             )}
 
@@ -153,7 +153,7 @@ export function Header({
               aria-controls="mobile-nav-drawer"
               aria-label={mobileOpen ? 'Fechar menu' : 'Abrir menu'}
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-full border border-border-strong bg-surface-elevated text-ink hover:bg-surface transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
+              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-border-strong bg-surface-elevated text-ink hover:bg-surface transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>

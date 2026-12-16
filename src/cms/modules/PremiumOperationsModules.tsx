@@ -21,7 +21,8 @@ import type {
   LeadStatus,
 } from '@/src/cms/types';
 import { cn } from '@/src/lib/cn';
-import { CmsModal } from '@/src/cms/components/CmsModal';
+import { CmsModal, ConfirmDialog } from '@/src/cms/components/CmsModal';
+import { VisitsLineChart } from '@/src/cms/components/VisitsLineChart';
 
 // ---------------------------------------------------------------------------
 // 1. PÁGINAS DO SITE (Exclusivo Premium)
@@ -35,6 +36,8 @@ interface PagesModuleProps {
 export function PagesModule({ pages, onChange, onNotify }: PagesModuleProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<CmsPage | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<CmsPage | null>(null);
+
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [seoTitle, setSeoTitle] = useState('');
@@ -154,24 +157,27 @@ export function PagesModule({ pages, onChange, onNotify }: PagesModuleProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted">
-          Crie e organize páginas dedicadas para cada atendimento da clínica.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-0.5">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Páginas</h2>
+          <p className="text-xs text-muted">
+            Crie e organize páginas dedicadas para cada atendimento da clínica.
+          </p>
+        </div>
         <button
           type="button"
           onClick={() => openModal()}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-turquoise px-4 py-2 text-xs font-semibold text-white hover:bg-turquoise-vivid cursor-pointer"
+          className="inline-flex h-9 items-center gap-2 rounded-lg bg-turquoise px-4 text-xs font-semibold text-white hover:bg-turquoise-vivid cursor-pointer self-start sm:self-auto"
         >
           <Plus className="h-4 w-4" />
           <span>Nova página</span>
         </button>
       </div>
 
-      <div className="rounded-xl border border-border-subtle bg-white overflow-x-auto shadow-[0_1px_2px_rgba(17,42,54,0.03)]">
+      <div className="rounded-xl border border-border-subtle bg-white overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="border-b border-border-subtle text-muted">
+            <tr className="border-b border-border-subtle bg-[#fafbfc] text-muted">
               <th className="py-3 px-4 font-medium">Nome da página</th>
               <th className="py-3 px-4 font-medium">Endereço</th>
               <th className="py-3 px-4 font-medium">Situação</th>
@@ -180,7 +186,7 @@ export function PagesModule({ pages, onChange, onNotify }: PagesModuleProps) {
           </thead>
           <tbody className="divide-y divide-border-subtle">
             {pages.map((pg) => (
-              <tr key={pg.id} className="hover:bg-canvas/50">
+              <tr key={pg.id} className="hover:bg-[#fafbfc]">
                 <td className="py-3.5 px-4">
                   <p className="font-semibold text-ink">{pg.title}</p>
                   <p className="text-[11px] text-muted truncate max-w-[300px]">{pg.seoTitle}</p>
@@ -190,8 +196,8 @@ export function PagesModule({ pages, onChange, onNotify }: PagesModuleProps) {
                   <span
                     className={
                       pg.status === 'Publicada'
-                        ? 'text-emerald-700 font-medium'
-                        : 'text-amber-700 font-medium'
+                        ? 'text-turquoise font-medium'
+                        : 'text-muted font-medium'
                     }
                   >
                     {pg.status}
@@ -217,13 +223,7 @@ export function PagesModule({ pages, onChange, onNotify }: PagesModuleProps) {
                   {pg.slug !== '/' && (
                     <button
                       type="button"
-                      onClick={() => {
-                        onChange(
-                          pages.filter((p) => p.id !== pg.id),
-                          `Página "${pg.title}" excluída.`,
-                        );
-                        onNotify('info', 'Página removida', 'Lista atualizada.');
-                      }}
+                      onClick={() => setPendingDelete(pg)}
                       aria-label={`Excluir ${pg.title}`}
                       className="rounded-lg border border-border-subtle p-1.5 text-muted hover:text-rose cursor-pointer"
                     >
@@ -269,7 +269,7 @@ export function PagesModule({ pages, onChange, onNotify }: PagesModuleProps) {
                 value={title}
                 onChange={(e) => handleTitleChange(e.target.value)}
                 placeholder="Ex.: Liberação Miofascial"
-                className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+                className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
               />
             </div>
             <div className="space-y-1.5">
@@ -278,7 +278,7 @@ export function PagesModule({ pages, onChange, onNotify }: PagesModuleProps) {
                 type="text"
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
-                className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 font-mono text-xs text-ink"
+                className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 font-mono text-xs text-ink"
               />
             </div>
           </div>
@@ -290,7 +290,7 @@ export function PagesModule({ pages, onChange, onNotify }: PagesModuleProps) {
                 type="text"
                 value={seoTitle}
                 onChange={(e) => setSeoTitle(e.target.value)}
-                className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+                className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
               />
             </div>
             <div className="space-y-1.5">
@@ -298,7 +298,7 @@ export function PagesModule({ pages, onChange, onNotify }: PagesModuleProps) {
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as CmsPage['status'])}
-                className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+                className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
               >
                 <option value="Publicada">Publicada</option>
                 <option value="Rascunho">Rascunho</option>
@@ -312,7 +312,7 @@ export function PagesModule({ pages, onChange, onNotify }: PagesModuleProps) {
               rows={2}
               value={seoDescription}
               onChange={(e) => setSeoDescription(e.target.value)}
-              className="w-full rounded-lg border border-border-subtle bg-canvas p-3 text-xs text-ink"
+              className="w-full rounded-lg border border-border-subtle bg-[#fafbfc] p-3 text-xs text-ink"
             />
           </div>
 
@@ -347,6 +347,22 @@ export function PagesModule({ pages, onChange, onNotify }: PagesModuleProps) {
           </div>
         </form>
       </CmsModal>
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onClose={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (!pendingDelete) return;
+          onChange(
+            pages.filter((p) => p.id !== pendingDelete.id),
+            `Página "${pendingDelete.title}" excluída.`,
+          );
+          onNotify('info', 'Página removida', 'Lista de páginas atualizada.');
+        }}
+        title="Remover página"
+        description={`Deseja excluir a página "${pendingDelete?.title ?? ''}"?`}
+        confirmLabel="Remover página"
+      />
     </div>
   );
 }
@@ -433,55 +449,58 @@ export function LeadsModule({ leads, onChange, onNotify }: LeadsModuleProps) {
 
   return (
     <div className="space-y-6">
-      <p className="text-xs text-muted">
-        Contatos de exemplo para demonstrar como a equipe acompanha pedidos vindos do site.
-      </p>
-
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative">
-            <Search className="h-3.5 w-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar nome ou serviço..."
-              className="min-h-10 w-56 rounded-lg border border-border-subtle bg-white pl-9 pr-3 text-xs text-ink"
-            />
-          </div>
-
-          <div className="inline-flex flex-wrap gap-1 rounded-lg border border-border-subtle bg-white p-1">
-            {(['Todos', 'Novo', 'Em atendimento', 'Respondido', 'Arquivado'] as const).map(
-              (st) => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => setStatusFilter(st)}
-                  className={cn(
-                    'rounded-md px-2.5 py-1.5 text-xs font-medium cursor-pointer whitespace-nowrap',
-                    statusFilter === st ? 'bg-turquoise text-white' : 'text-muted hover:text-ink',
-                  )}
-                >
-                  {st}
-                </button>
-              ),
-            )}
-          </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-0.5">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Mensagens</h2>
+          <p className="text-xs text-muted">
+            Contatos registrados pelo formulário do site e exemplos demonstrativos para atendimento.
+          </p>
         </div>
 
         <button
           type="button"
           onClick={simulateNewLead}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-turquoise px-4 py-2 text-xs font-semibold text-white hover:bg-turquoise-vivid cursor-pointer whitespace-nowrap self-start"
+          className="inline-flex h-9 items-center gap-2 rounded-lg bg-turquoise px-4 text-xs font-semibold text-white hover:bg-turquoise-vivid cursor-pointer self-start sm:self-auto"
         >
           <Plus className="h-4 w-4" />
           <span>Simular mensagem</span>
         </button>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="relative w-full sm:w-64">
+          <Search className="h-3.5 w-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar nome ou serviço..."
+            className="h-9 w-full rounded-lg border border-border-subtle bg-white pl-9 pr-3 text-xs text-ink"
+          />
+        </div>
+
+        <div className="inline-flex flex-wrap gap-1 rounded-lg border border-border-subtle bg-white p-0.5">
+          {(['Todos', 'Novo', 'Em atendimento', 'Respondido', 'Arquivado'] as const).map(
+            (st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setStatusFilter(st)}
+                className={cn(
+                  'rounded-md px-2.5 py-1.5 text-xs font-medium cursor-pointer whitespace-nowrap',
+                  statusFilter === st ? 'bg-turquoise text-white' : 'text-muted hover:text-ink',
+                )}
+              >
+                {st}
+              </button>
+            ),
+          )}
+        </div>
+      </div>
+
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-border-subtle bg-white p-12 text-center space-y-3">
-          <p className="font-display text-2xl font-semibold text-ink">
+          <p className="text-base font-semibold text-ink">
             Nenhuma mensagem neste filtro
           </p>
           <button
@@ -494,10 +513,10 @@ export function LeadsModule({ leads, onChange, onNotify }: LeadsModuleProps) {
           </button>
         </div>
       ) : (
-        <div className="rounded-xl border border-border-subtle bg-white overflow-x-auto shadow-[0_1px_2px_rgba(17,42,54,0.03)]">
+        <div className="rounded-xl border border-border-subtle bg-white overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-border-subtle text-muted">
+              <tr className="border-b border-border-subtle bg-[#fafbfc] text-muted">
                 <th className="py-3 px-4 font-medium">Pessoa</th>
                 <th className="py-3 px-4 font-medium">Serviço de interesse</th>
                 <th className="py-3 px-4 font-medium">Horário sugerido</th>
@@ -507,7 +526,7 @@ export function LeadsModule({ leads, onChange, onNotify }: LeadsModuleProps) {
             </thead>
             <tbody className="divide-y divide-border-subtle">
               {filtered.map((lead) => (
-                <tr key={lead.id} className="hover:bg-canvas/50">
+                <tr key={lead.id} className="hover:bg-[#fafbfc]">
                   <td className="py-3.5 px-4">
                     <p className="font-semibold text-ink">{lead.name}</p>
                     <p className="font-mono text-[11px] text-muted tabular-nums">{lead.phone}</p>
@@ -521,7 +540,7 @@ export function LeadsModule({ leads, onChange, onNotify }: LeadsModuleProps) {
                       value={lead.status}
                       onChange={(e) => updateLeadStatus(lead.id, e.target.value as LeadStatus)}
                       aria-label={`Situação de ${lead.name}`}
-                      className="rounded-md border border-border-subtle bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink"
+                      className="rounded-md border border-border-subtle bg-[#fafbfc] px-2.5 py-1 text-[11px] font-medium text-ink"
                     >
                       <option value="Novo">Novo</option>
                       <option value="Em atendimento">Em atendimento</option>
@@ -536,7 +555,7 @@ export function LeadsModule({ leads, onChange, onNotify }: LeadsModuleProps) {
                         setSelectedLead(lead);
                         setNoteInput(lead.internalNote);
                       }}
-                      className="rounded-lg border border-border-subtle px-3 py-1.5 text-[11px] font-medium text-ink hover:bg-canvas cursor-pointer"
+                      className="rounded-lg border border-border-subtle px-3 py-1.5 text-[11px] font-medium text-ink hover:bg-[#f6f8f9] cursor-pointer"
                     >
                       Ver mensagem
                     </button>
@@ -556,7 +575,7 @@ export function LeadsModule({ leads, onChange, onNotify }: LeadsModuleProps) {
       >
         {selectedLead && (
           <div className="space-y-4 text-xs">
-            <div className="rounded-lg border border-border-subtle bg-canvas p-4 space-y-2">
+            <div className="rounded-lg border border-border-subtle bg-[#fafbfc] p-4 space-y-2">
               <p className="font-medium text-ink">Mensagem:</p>
               <p className="text-muted leading-relaxed">{selectedLead.message}</p>
               <p className="font-mono text-[11px] text-muted tabular-nums pt-1">
@@ -570,7 +589,7 @@ export function LeadsModule({ leads, onChange, onNotify }: LeadsModuleProps) {
                 rows={3}
                 value={noteInput}
                 onChange={(e) => setNoteInput(e.target.value)}
-                className="w-full rounded-lg border border-border-subtle bg-canvas p-3 text-xs text-ink"
+                className="w-full rounded-lg border border-border-subtle bg-[#fafbfc] p-3 text-xs text-ink"
               />
             </div>
 
@@ -591,7 +610,7 @@ export function LeadsModule({ leads, onChange, onNotify }: LeadsModuleProps) {
               <button
                 type="button"
                 onClick={saveLeadNote}
-                className="rounded-lg border border-border-subtle bg-canvas px-4 py-2 font-semibold text-ink hover:bg-surface cursor-pointer"
+                className="rounded-lg border border-border-subtle bg-[#fafbfc] px-4 py-2 font-semibold text-ink hover:bg-[#f3f5f7] cursor-pointer"
               >
                 Salvar anotação
               </button>
@@ -626,6 +645,7 @@ export function HistoryModule({
   const [tab, setTab] = useState<'timeline' | 'drafts'>('timeline');
   const [draftName, setDraftName] = useState('');
   const [draftNote, setDraftNote] = useState('');
+  const [pendingDeleteDraft, setPendingDeleteDraft] = useState<CmsDraft | null>(null);
 
   const handleSaveDraft = (e: FormEvent) => {
     e.preventDefault();
@@ -639,10 +659,17 @@ export function HistoryModule({
 
   return (
     <div className="space-y-6">
+      <div className="space-y-0.5">
+        <h2 className="text-xl font-semibold tracking-tight text-ink">Histórico</h2>
+        <p className="text-xs text-muted">
+          Acompanhe alterações realizadas e restaure versões anteriores ou rascunhos salvos.
+        </p>
+      </div>
+
       <div
         role="tablist"
         aria-label="Histórico e rascunhos"
-        className="inline-flex gap-1 rounded-lg border border-border-subtle bg-white p-1"
+        className="inline-flex gap-1 rounded-lg border border-border-subtle bg-white p-0.5"
       >
         <button
           type="button"
@@ -671,7 +698,7 @@ export function HistoryModule({
       </div>
 
       {tab === 'timeline' ? (
-        <div className="rounded-xl border border-border-subtle bg-white divide-y divide-border-subtle shadow-[0_1px_2px_rgba(17,42,54,0.03)]">
+        <div className="rounded-xl border border-border-subtle bg-white divide-y divide-border-subtle">
           {history.map((entry) => (
             <div
               key={entry.id}
@@ -691,7 +718,7 @@ export function HistoryModule({
                 <button
                   type="button"
                   onClick={() => onRestoreSnapshot(entry.snapshot!, entry.timestamp)}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border-subtle bg-canvas px-3 py-1.5 font-medium text-ink hover:bg-surface cursor-pointer self-start sm:self-center"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border-subtle bg-[#fafbfc] px-3 py-1.5 font-medium text-ink hover:bg-[#f3f5f7] cursor-pointer self-start sm:self-center"
                 >
                   <RotateCcw className="h-3.5 w-3.5 text-rose" />
                   <span>Voltar para esta versão</span>
@@ -704,9 +731,9 @@ export function HistoryModule({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <form
             onSubmit={handleSaveDraft}
-            className="lg:col-span-5 rounded-xl border border-border-subtle bg-white p-5 shadow-[0_1px_2px_rgba(17,42,54,0.03)] space-y-4 h-fit"
+            className="lg:col-span-5 rounded-xl border border-border-subtle bg-white p-5 space-y-4 h-fit"
           >
-            <h2 className="text-sm font-semibold text-ink">Guardar rascunho agora</h2>
+            <h3 className="text-sm font-semibold text-ink">Guardar rascunho agora</h3>
             <div className="space-y-1.5">
               <label className="block text-xs font-medium text-ink">Nome do rascunho</label>
               <input
@@ -714,7 +741,7 @@ export function HistoryModule({
                 value={draftName}
                 onChange={(e) => setDraftName(e.target.value)}
                 placeholder="Ex.: Campanha de Pilates"
-                className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+                className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
               />
             </div>
             <div className="space-y-1.5">
@@ -724,12 +751,12 @@ export function HistoryModule({
                 value={draftNote}
                 onChange={(e) => setDraftNote(e.target.value)}
                 placeholder="O que foi ajustado"
-                className="w-full rounded-lg border border-border-subtle bg-canvas p-3 text-xs text-ink"
+                className="w-full rounded-lg border border-border-subtle bg-[#fafbfc] p-3 text-xs text-ink"
               />
             </div>
             <button
               type="submit"
-              className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-turquoise px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+              className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-turquoise px-4 text-xs font-semibold text-white cursor-pointer"
             >
               <Save className="h-3.5 w-3.5" />
               <span>Salvar rascunho</span>
@@ -745,13 +772,13 @@ export function HistoryModule({
               drafts.map((draft) => (
                 <div
                   key={draft.id}
-                  className="rounded-xl border border-border-subtle bg-white p-5 shadow-[0_1px_2px_rgba(17,42,54,0.03)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+                  className="rounded-xl border border-border-subtle bg-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
                 >
                   <div className="space-y-1">
                     <p className="font-mono text-[11px] text-muted tabular-nums">
                       {draft.createdAt}
                     </p>
-                    <h3 className="text-sm font-semibold text-ink">{draft.name}</h3>
+                    <h4 className="text-sm font-semibold text-ink">{draft.name}</h4>
                     <p className="text-xs text-muted">{draft.note}</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -764,7 +791,7 @@ export function HistoryModule({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onDeleteDraft(draft.id)}
+                      onClick={() => setPendingDeleteDraft(draft)}
                       aria-label={`Excluir ${draft.name}`}
                       className="rounded-lg border border-border-subtle p-2 text-muted hover:text-rose cursor-pointer"
                     >
@@ -777,12 +804,24 @@ export function HistoryModule({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteDraft)}
+        onClose={() => setPendingDeleteDraft(null)}
+        onConfirm={() => {
+          if (!pendingDeleteDraft) return;
+          onDeleteDraft(pendingDeleteDraft.id);
+        }}
+        title="Excluir rascunho"
+        description={`Deseja remover o rascunho "${pendingDeleteDraft?.name ?? ''}"?`}
+        confirmLabel="Excluir rascunho"
+      />
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// 4. INDICADORES ÚTEIS (Exclusivo Premium — Sem gráficos decorativos)
+// 4. INDICADORES (Exclusivo Premium — Relatórios detalhados e CSV)
 // ---------------------------------------------------------------------------
 const ILLUSTRATIVE_REPORT: Record<
   '7d' | '30d' | '90d',
@@ -790,6 +829,7 @@ const ILLUSTRATIVE_REPORT: Record<
     visits: number;
     whatsappClicks: number;
     formStarts: number;
+    series: { label: string; fullDate: string; visits: number; whatsappClicks: number }[];
     servicesBreakdown: { name: string; views: number; contacts: number }[];
   }
 > = {
@@ -797,6 +837,15 @@ const ILLUSTRATIVE_REPORT: Record<
     visits: 284,
     whatsappClicks: 31,
     formStarts: 18,
+    series: [
+      { label: '09/12', fullDate: '09 de dez', visits: 34, whatsappClicks: 4 },
+      { label: '10/12', fullDate: '10 de dez', visits: 41, whatsappClicks: 5 },
+      { label: '11/12', fullDate: '11 de dez', visits: 38, whatsappClicks: 3 },
+      { label: '12/12', fullDate: '12 de dez', visits: 46, whatsappClicks: 6 },
+      { label: '13/12', fullDate: '13 de dez', visits: 32, whatsappClicks: 4 },
+      { label: '14/12', fullDate: '14 de dez', visits: 44, whatsappClicks: 4 },
+      { label: '15/12', fullDate: '15 de dez', visits: 49, whatsappClicks: 5 },
+    ],
     servicesBreakdown: [
       { name: 'Pilates Clínico', views: 148, contacts: 15 },
       { name: 'Fisioterapia', views: 112, contacts: 8 },
@@ -809,6 +858,18 @@ const ILLUSTRATIVE_REPORT: Record<
     visits: 1140,
     whatsappClicks: 126,
     formStarts: 74,
+    series: [
+      { label: '18/11', fullDate: '18 de nov', visits: 28, whatsappClicks: 3 },
+      { label: '21/11', fullDate: '21 de nov', visits: 33, whatsappClicks: 4 },
+      { label: '24/11', fullDate: '24 de nov', visits: 31, whatsappClicks: 3 },
+      { label: '27/11', fullDate: '27 de nov', visits: 39, whatsappClicks: 5 },
+      { label: '30/11', fullDate: '30 de nov', visits: 36, whatsappClicks: 4 },
+      { label: '03/12', fullDate: '03 de dez', visits: 44, whatsappClicks: 5 },
+      { label: '06/12', fullDate: '06 de dez', visits: 40, whatsappClicks: 4 },
+      { label: '09/12', fullDate: '09 de dez', visits: 47, whatsappClicks: 6 },
+      { label: '12/12', fullDate: '12 de dez', visits: 52, whatsappClicks: 6 },
+      { label: '15/12', fullDate: '15 de dez', visits: 56, whatsappClicks: 7 },
+    ],
     servicesBreakdown: [
       { name: 'Pilates Clínico', views: 590, contacts: 58 },
       { name: 'Fisioterapia', views: 412, contacts: 33 },
@@ -821,6 +882,15 @@ const ILLUSTRATIVE_REPORT: Record<
     visits: 3290,
     whatsappClicks: 368,
     formStarts: 215,
+    series: [
+      { label: 'Set S3', fullDate: 'Semana 3 · Set', visits: 210, whatsappClicks: 22 },
+      { label: 'Out S1', fullDate: 'Semana 1 · Out', visits: 248, whatsappClicks: 28 },
+      { label: 'Out S3', fullDate: 'Semana 3 · Out', visits: 254, whatsappClicks: 27 },
+      { label: 'Nov S1', fullDate: 'Semana 1 · Nov', visits: 290, whatsappClicks: 32 },
+      { label: 'Nov S3', fullDate: 'Semana 3 · Nov', visits: 296, whatsappClicks: 33 },
+      { label: 'Dez S1', fullDate: 'Semana 1 · Dez', visits: 332, whatsappClicks: 37 },
+      { label: 'Dez S2', fullDate: 'Semana 2 · Dez', visits: 345, whatsappClicks: 39 },
+    ],
     servicesBreakdown: [
       { name: 'Pilates Clínico', views: 1680, contacts: 171 },
       { name: 'Fisioterapia', views: 1190, contacts: 94 },
@@ -864,13 +934,16 @@ export function ReportsModule({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted">
-          Números ilustrativos de exemplo para mostrar o relatório de interesse por atendimento.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-0.5">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Indicadores</h2>
+          <p className="text-xs text-muted">
+            Relatório ilustrativo de interesse por atendimento (dados de demonstração).
+          </p>
+        </div>
 
-        <div className="flex items-center gap-2">
-          <div className="inline-flex gap-1 rounded-lg border border-border-subtle bg-white p-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex gap-1 rounded-lg border border-border-subtle bg-white p-0.5">
             {(
               [
                 { id: '7d', label: '7 dias' },
@@ -895,7 +968,7 @@ export function ReportsModule({
           <button
             type="button"
             onClick={exportCsv}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border-subtle bg-white px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-canvas cursor-pointer whitespace-nowrap"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-subtle bg-white px-3.5 text-xs font-medium text-ink hover:bg-[#f6f8f9] cursor-pointer whitespace-nowrap"
           >
             <Download className="h-3.5 w-3.5 text-turquoise" />
             <span>Baixar CSV</span>
@@ -903,48 +976,56 @@ export function ReportsModule({
         </div>
       </div>
 
-      {/* 3 indicadores objetivos */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
-          { label: 'Acessos ao site (exemplo)', value: data.visits },
-          { label: 'Cliques para falar no WhatsApp', value: data.whatsappClicks },
-          { label: 'Solicitações de agendamento', value: data.formStarts },
+          { label: 'Acessos ao site (ilustrativo)', value: data.visits.toLocaleString('pt-BR') },
+          { label: 'Cliques para falar no WhatsApp', value: data.whatsappClicks.toLocaleString('pt-BR') },
+          { label: 'Solicitações de agendamento', value: data.formStarts.toLocaleString('pt-BR') },
         ].map((item) => (
           <div
             key={item.label}
-            className="rounded-xl border border-border-subtle bg-white p-5 shadow-[0_1px_2px_rgba(17,42,54,0.03)] space-y-1.5"
+            className="rounded-xl border border-border-subtle bg-white p-5 space-y-1.5"
           >
             <p className="text-xs text-muted">{item.label}</p>
-            <p className="font-display text-4xl font-semibold text-ink tabular-nums">
+            <p className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink tabular-nums">
               {item.value}
             </p>
           </div>
         ))}
       </div>
 
-      {/* Tabela útil de interesse por atendimento */}
-      <div className="rounded-xl border border-border-subtle bg-white p-6 shadow-[0_1px_2px_rgba(17,42,54,0.03)] space-y-4">
-        <h2 className="text-sm font-semibold text-ink">
-          Serviços mais procurados pelos visitantes (exemplo)
-        </h2>
+      <section className="rounded-xl border border-border-subtle bg-white p-5 sm:p-6 space-y-4">
+        <div>
+          <h3 className="text-sm font-semibold text-ink">Tendência de visitas no período</h3>
+          <p className="text-xs text-muted">Série ilustrativa de demonstração</p>
+        </div>
+        <VisitsLineChart data={data.series} />
+      </section>
+
+      <div className="rounded-xl border border-border-subtle bg-white overflow-hidden">
+        <div className="px-5 py-4 border-b border-border-subtle">
+          <h3 className="text-sm font-semibold text-ink">
+            Serviços mais procurados pelos visitantes (exemplo)
+          </h3>
+        </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-border-subtle text-muted">
-                <th className="py-2.5 pr-4 font-medium">Serviço</th>
-                <th className="py-2.5 px-4 font-medium text-right">Visualizações</th>
-                <th className="py-2.5 pl-4 font-medium text-right">Pedidos no WhatsApp</th>
+              <tr className="border-b border-border-subtle bg-[#fafbfc] text-muted">
+                <th className="py-3 px-5 font-medium">Serviço</th>
+                <th className="py-3 px-4 font-medium text-right">Visualizações</th>
+                <th className="py-3 px-5 font-medium text-right">Pedidos no WhatsApp</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
               {data.servicesBreakdown.map((item) => (
-                <tr key={item.name} className="hover:bg-canvas/50">
-                  <td className="py-3.5 pr-4 font-medium text-ink">{item.name}</td>
+                <tr key={item.name} className="hover:bg-[#fafbfc]">
+                  <td className="py-3.5 px-5 font-medium text-ink">{item.name}</td>
                   <td className="py-3.5 px-4 text-right font-mono tabular-nums text-muted">
                     {item.views}
                   </td>
-                  <td className="py-3.5 pl-4 text-right font-mono tabular-nums font-semibold text-turquoise">
+                  <td className="py-3.5 px-5 text-right font-mono tabular-nums font-semibold text-turquoise">
                     {item.contacts}
                   </td>
                 </tr>

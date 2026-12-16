@@ -243,46 +243,46 @@ export function ContactSection({
     <section
       id="agendamento"
       ref={sectionRef}
-      className="py-16 sm:py-24 lg:py-28 bg-surface/65"
+      className="py-10 sm:py-14 lg:py-16 bg-surface/65 overflow-x-clip"
     >
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 space-y-10">
-        <div data-booking-reveal className="max-w-[66ch] space-y-3">
+      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 space-y-6">
+        <div data-booking-reveal className="max-w-[64ch] space-y-2">
           <p className="text-sm font-medium text-turquoise">
             Agendamento e Contato Direto
           </p>
-          <h2 className="font-display text-[clamp(2.1rem,3.8vw,3.3rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-ink">
+          <h2 className="font-display text-[clamp(1.75rem,3.1vw,2.6rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-ink">
             {bookingTitle}
           </h2>
-          <p className="text-base leading-[1.68] text-muted">
+          <p className="text-sm sm:text-[15px] leading-relaxed text-muted">
             {bookingSubtitle}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
-          {/* Coluna Esquerda (7 cols): Área de Agendamento Personalizado */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+          {/* Coluna Esquerda (7 cols): Área de Agendamento Personalizado compacta */}
           <div
             data-booking-reveal
-            className="lg:col-span-7 rounded-fl-lg border border-border-subtle bg-surface-elevated p-6 sm:p-8 space-y-6"
+            className="lg:col-span-7 min-w-0 max-w-full rounded-fl-lg border border-border-subtle bg-surface-elevated p-4 sm:p-6 space-y-4"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4">
-              <div className="space-y-1">
-                <h3 className="font-display text-2xl sm:text-3xl font-semibold text-ink">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
+              <div className="space-y-0.5">
+                <h3 className="font-display text-2xl font-semibold text-ink">
                   Agendamento personalizado
                 </h3>
-                <p className="text-xs sm:text-sm text-muted">
-                  A mensagem é formatada automaticamente para chegar organizada no WhatsApp.
+                <p className="text-xs text-muted">
+                  Sua mensagem é organizada automaticamente para envio no WhatsApp.
                 </p>
               </div>
-              <span className="font-mono text-xs text-rose font-medium">
-                * Campos obrigatórios
+              <span className="font-mono text-[11px] text-rose font-medium">
+                * Obrigatórios
               </span>
             </div>
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               {/* Nome (obrigatório) e Número */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label htmlFor={`${formId}-name`} className="block text-sm font-medium text-ink">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="space-y-1 min-w-0">
+                  <label htmlFor={`${formId}-name`} className="block text-xs sm:text-sm font-medium text-ink">
                     Nome completo <span className="text-rose">*</span>
                   </label>
                   <input
@@ -296,7 +296,7 @@ export function ContactSection({
                     onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? `${formId}-name-err` : undefined}
-                    className="min-h-11 w-full rounded-fl-md border border-border-strong bg-canvas px-3.5 text-sm text-ink placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
+                    className="min-h-11 sm:min-h-10 w-full min-w-0 max-w-full rounded-fl-md border border-border-strong bg-canvas px-3.5 text-base sm:text-sm text-ink placeholder:text-muted/70 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
                   />
                   {errors.name && (
                     <p id={`${formId}-name-err`} role="alert" className="text-xs text-rose">
@@ -305,8 +305,8 @@ export function ContactSection({
                   )}
                 </div>
 
-                <div className="space-y-1.5">
-                  <label htmlFor={`${formId}-phone`} className="block text-sm font-medium text-ink">
+                <div className="space-y-1 min-w-0">
+                  <label htmlFor={`${formId}-phone`} className="block text-xs sm:text-sm font-medium text-ink">
                     Número (WhatsApp) <span className="text-rose">*</span>
                   </label>
                   <input
@@ -326,7 +326,7 @@ export function ContactSection({
                     }
                     aria-invalid={Boolean(errors.phone)}
                     aria-describedby={errors.phone ? `${formId}-phone-err` : undefined}
-                    className="min-h-11 w-full rounded-fl-md border border-border-strong bg-canvas px-3.5 text-sm text-ink placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
+                    className="min-h-11 sm:min-h-10 w-full min-w-0 max-w-full rounded-fl-md border border-border-strong bg-canvas px-3.5 text-base sm:text-sm text-ink placeholder:text-muted/70 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
                   />
                   {errors.phone && (
                     <p id={`${formId}-phone-err`} role="alert" className="text-xs text-rose">
@@ -336,12 +336,12 @@ export function ContactSection({
                 </div>
               </div>
 
-              {/* Qual serviço (8 serviços completos da clínica) */}
-              <fieldset className="space-y-2.5">
-                <legend className="text-sm font-medium text-ink">
+              {/* Qual serviço (8 serviços completos em grade compacta) */}
+              <fieldset className="space-y-2">
+                <legend className="text-xs sm:text-sm font-medium text-ink">
                   Qual serviço você procura? <span className="text-rose">*</span>
                 </legend>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                   {SPECIALTIES.map((service) => {
                     const active = service.id === selectedServiceId;
                     return (
@@ -349,7 +349,8 @@ export function ContactSection({
                         key={service.id}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => {
+                        onClick={(e) => {
+                          if (e.detail > 0) e.currentTarget.blur();
                           onChangeServiceId(service.id);
                           trackConversionEvent('specialty_select', {
                             section: 'agendamento',
@@ -357,10 +358,12 @@ export function ContactSection({
                           });
                         }}
                         className={cn(
-                          'min-h-11 rounded-fl-md border px-3 py-2 text-left text-xs font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise',
+                          'min-h-11 sm:min-h-10 rounded-fl-md border px-2.5 py-1.5 text-left text-xs leading-tight font-medium cursor-pointer select-none',
+                          'transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.98]',
+                          'focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise',
                           active
                             ? 'border-deep bg-deep text-white'
-                            : 'border-border-strong bg-canvas text-ink hover:border-turquoise/60 hover:bg-turquoise-soft/30',
+                            : 'border-border-strong bg-canvas text-ink [@media(hover:hover)]:hover:border-turquoise/60 [@media(hover:hover)]:hover:bg-turquoise-soft/30',
                         )}
                       >
                         {service.name}
@@ -371,9 +374,9 @@ export function ContactSection({
               </fieldset>
 
               {/* Data e Hora */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label htmlFor={`${formId}-date`} className="block text-sm font-medium text-ink">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="space-y-1 min-w-0">
+                  <label htmlFor={`${formId}-date`} className="block text-xs sm:text-sm font-medium text-ink">
                     Data de preferência <span className="text-rose">*</span>
                   </label>
                   <input
@@ -386,7 +389,7 @@ export function ContactSection({
                     onChange={(e) => setForm((prev) => ({ ...prev, date: e.target.value }))}
                     aria-invalid={Boolean(errors.date)}
                     aria-describedby={errors.date ? `${formId}-date-err` : undefined}
-                    className="min-h-11 w-full rounded-fl-md border border-border-strong bg-canvas px-3.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
+                    className="min-h-11 sm:min-h-10 w-full min-w-0 max-w-full rounded-fl-md border border-border-strong bg-canvas px-3.5 text-base sm:text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
                   />
                   {errors.date && (
                     <p id={`${formId}-date-err`} role="alert" className="text-xs text-rose">
@@ -395,8 +398,8 @@ export function ContactSection({
                   )}
                 </div>
 
-                <div className="space-y-1.5">
-                  <label htmlFor={`${formId}-time`} className="block text-sm font-medium text-ink">
+                <div className="space-y-1 min-w-0">
+                  <label htmlFor={`${formId}-time`} className="block text-xs sm:text-sm font-medium text-ink">
                     Hora de preferência <span className="text-rose">*</span>
                   </label>
                   <input
@@ -408,22 +411,23 @@ export function ContactSection({
                     onChange={(e) => setForm((prev) => ({ ...prev, time: e.target.value }))}
                     aria-invalid={Boolean(errors.time)}
                     aria-describedby={errors.time ? `${formId}-time-err` : undefined}
-                    className="min-h-11 w-full rounded-fl-md border border-border-strong bg-canvas px-3.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
+                    className="min-h-11 sm:min-h-10 w-full min-w-0 max-w-full rounded-fl-md border border-border-strong bg-canvas px-3.5 text-base sm:text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
                   />
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {SUGGESTED_TIMES.map((slot) => (
                       <button
                         key={slot}
                         type="button"
-                        onClick={() => {
+                        onClick={(e) => {
+                          if (e.detail > 0) e.currentTarget.blur();
                           setForm((prev) => ({ ...prev, time: slot }));
                           setErrors((prev) => ({ ...prev, time: undefined }));
                         }}
                         className={cn(
-                          'rounded-md border px-2 py-1 text-[11px] font-mono tabular-nums cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-turquoise',
+                          'min-h-8 sm:min-h-7 rounded-md border px-2 py-0.5 text-[11px] font-mono tabular-nums cursor-pointer transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-turquoise',
                           form.time === slot
                             ? 'border-turquoise bg-turquoise text-white'
-                            : 'border-border-subtle bg-canvas text-muted hover:text-ink',
+                            : 'border-border-subtle bg-canvas text-muted [@media(hover:hover)]:hover:text-ink',
                         )}
                       >
                         {slot}
@@ -438,26 +442,26 @@ export function ContactSection({
                 </div>
               </div>
 
-              {/* Observação */}
-              <div className="space-y-1.5">
-                <label htmlFor={`${formId}-notes`} className="block text-sm font-medium text-ink">
+              {/* Observação compacta */}
+              <div className="space-y-1 min-w-0">
+                <label htmlFor={`${formId}-notes`} className="block text-xs sm:text-sm font-medium text-ink">
                   Observação (opcional)
                 </label>
                 <textarea
                   id={`${formId}-notes`}
-                  rows={3}
+                  rows={2}
                   placeholder={`Conte o que precisa para ${selectedSpecialty.name} ou alguma restrição de horário.`}
                   value={form.notes}
                   onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))}
-                  className="w-full rounded-fl-md border border-border-strong bg-canvas p-3.5 text-sm text-ink placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
+                  className="w-full min-w-0 max-w-full rounded-fl-md border border-border-strong bg-canvas px-3.5 py-2.5 text-base sm:text-sm text-ink placeholder:text-muted/70 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turquoise"
                 />
               </div>
 
-              {/* Pré-visualização organizada exatamente como chega no WhatsApp */}
-              <div className="rounded-fl-md border border-turquoise/30 bg-turquoise-soft/35 p-4 space-y-2.5">
+              {/* Pré-visualização compacta para WhatsApp */}
+              <div className="rounded-fl-md border border-turquoise/30 bg-turquoise-soft/35 p-3 space-y-2">
                 <div className="flex items-center justify-between gap-2 text-xs font-medium text-deep">
-                  <span>Prévia organizada para WhatsApp · {selectedSpecialty.name}</span>
-                  <Clock className="h-3.5 w-3.5 text-turquoise" aria-hidden="true" />
+                  <span>Prévia organizada · {selectedSpecialty.name}</span>
+                  <Clock className="h-3.5 w-3.5 text-turquoise shrink-0" aria-hidden="true" />
                 </div>
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -466,24 +470,27 @@ export function ContactSection({
                     animate={{ opacity: 1, y: 0 }}
                     exit={reducedMotion ? undefined : { opacity: 0, y: -6 }}
                     transition={{ duration: 0.2 }}
-                    className="whitespace-pre-line rounded-fl-sm bg-white/85 border border-border-subtle p-3.5 text-xs sm:text-[13px] leading-relaxed text-ink"
+                    className="whitespace-pre-line rounded-fl-sm bg-white/85 border border-border-subtle p-3 text-xs leading-snug text-ink"
                   >
                     {livePersonalizedMessage}
                   </motion.div>
                 </AnimatePresence>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-0.5">
                 <button
                   type="submit"
-                  className={buttonClasses({ variant: 'primary', size: 'lg' })}
+                  onClick={(e) => {
+                    if (e.detail > 0) e.currentTarget.blur();
+                  }}
+                  className={buttonClasses({ variant: 'primary', size: 'md' })}
                 >
                   <Calendar className="h-4 w-4" aria-hidden="true" />
-                  <span>Confirmar dados e preparar envio</span>
+                  <span>Preparar agendamento no WhatsApp</span>
                 </button>
 
-                <span className="text-xs text-muted">
-                  Modo demonstrativo: valida seus dados e libera o envio direto no WhatsApp.
+                <span className="text-[11px] sm:text-xs text-muted">
+                  Valida seus dados e libera o envio direto.
                 </span>
               </div>
             </form>
@@ -492,34 +499,34 @@ export function ContactSection({
               {isConfirmed && (
                 <motion.div
                   role="status"
-                  initial={reducedMotion ? false : { opacity: 0, y: 16, scale: 0.97 }}
+                  initial={reducedMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={reducedMotion ? undefined : { opacity: 0, y: -12, scale: 0.97 }}
-                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  className="rounded-fl-md border border-turquoise bg-turquoise-soft/50 p-5 space-y-4"
+                  exit={reducedMotion ? undefined : { opacity: 0, y: -8, scale: 0.98 }}
+                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                  className="rounded-fl-md border border-turquoise bg-turquoise-soft/50 p-4 space-y-3"
                 >
-                  <div className="space-y-1">
+                  <div className="space-y-0.5">
                     <p className="text-sm font-semibold text-deep">
                       Agendamento pronto para {selectedSpecialty.name}
                     </p>
-                    <p className="text-xs sm:text-sm text-ink leading-relaxed">
-                      Clique abaixo para enviar esta mensagem organizada diretamente no
-                      WhatsApp da Fisio Life.
+                    <p className="text-xs text-ink leading-relaxed">
+                      Clique abaixo para enviar esta mensagem organizada no WhatsApp da Fisio Life.
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <a
                       href={buildCustomWa(livePersonalizedMessage)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() =>
+                      onClick={(e) => {
+                        if (e.detail > 0) e.currentTarget.blur();
                         trackConversionEvent('whatsapp_handoff', {
                           cta_id: 'custom_booking_send_whatsapp',
                           section: 'agendamento',
                           specialty: selectedSpecialty.name,
-                        })
-                      }
+                        });
+                      }}
                       className={buttonClasses({ variant: 'primary', size: 'md' })}
                     >
                       <span>Enviar agora pelo WhatsApp</span>
@@ -528,7 +535,10 @@ export function ContactSection({
 
                     <button
                       type="button"
-                      onClick={handleCopyBooking}
+                      onClick={(e) => {
+                        if (e.detail > 0) e.currentTarget.blur();
+                        handleCopyBooking();
+                      }}
                       className={buttonClasses({ variant: 'outline', size: 'md' })}
                     >
                       {copiedBooking ? (
@@ -549,19 +559,18 @@ export function ContactSection({
             </AnimatePresence>
           </div>
 
-          {/* Coluna Direita (5 cols): Falar diretamente com a clínica (POR FORA do agendamento) */}
-          <aside data-booking-reveal className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
-            <div className="rounded-fl-lg bg-deep p-6 sm:p-8 text-deep-ink space-y-6">
-              <div className="space-y-2.5">
+          {/* Coluna Direita (5 cols): Falar diretamente com a clínica */}
+          <aside data-booking-reveal className="lg:col-span-5 min-w-0 max-w-full lg:sticky lg:top-20">
+            <div className="rounded-fl-lg bg-deep p-4 sm:p-6 text-deep-ink space-y-4">
+              <div className="space-y-1.5">
                 <p className="font-mono text-xs text-rose-soft font-medium">
-                  Atendimento direto · Por fora do agendamento
+                  Atendimento direto · Sem formulário
                 </p>
-                <h3 className="font-display text-3xl sm:text-[34px] font-semibold leading-tight text-white">
+                <h3 className="font-display text-2xl sm:text-[28px] font-semibold leading-tight text-white">
                   Prefere falar diretamente com a clínica?
                 </h3>
-                <p className="text-sm leading-relaxed text-deep-muted">
-                  Não precisa preencher o agendamento se quiser apenas conversar, tirar
-                  uma dúvida ou perguntar sobre valores e horários livres.
+                <p className="text-xs sm:text-sm leading-relaxed text-deep-muted">
+                  Converse pelo WhatsApp para tirar dúvidas ou consultar horários disponíveis.
                 </p>
               </div>
 
@@ -569,21 +578,22 @@ export function ContactSection({
                 href={buildCustomWa(directGreeting)}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() =>
+                onClick={(e) => {
+                  if (e.detail > 0) e.currentTarget.blur();
                   trackConversionEvent('whatsapp_handoff', {
                     cta_id: 'direct_clinic_whatsapp',
                     section: 'agendamento_direto',
-                  })
-                }
-                className={cn(buttonClasses({ variant: 'deep', size: 'lg' }), 'w-full')}
+                  });
+                }}
+                className={cn(buttonClasses({ variant: 'deep', size: 'md' }), 'w-full')}
               >
                 <MessageCircle className="h-4 w-4 text-turquoise" aria-hidden="true" />
                 <span>Conversar direto no WhatsApp</span>
               </a>
 
-              <div className="space-y-4 border-t border-border-deep pt-5 text-sm">
+              <div className="space-y-2.5 border-t border-border-deep pt-4 text-xs sm:text-sm">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 text-white">
+                  <div className="flex items-center gap-2 text-white">
                     <Phone className="h-4 w-4 text-turquoise-soft shrink-0" aria-hidden="true" />
                     <span className="font-mono tabular-nums">
                       {whatsappDisplay}
@@ -591,8 +601,11 @@ export function ContactSection({
                   </div>
                   <button
                     type="button"
-                    onClick={handleCopyPhone}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/25 px-3 py-1 text-xs text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
+                    onClick={(e) => {
+                      if (e.detail > 0) e.currentTarget.blur();
+                      handleCopyPhone();
+                    }}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/25 px-3 py-1 text-xs text-white [@media(hover:hover)]:hover:bg-white/10 active:scale-[0.98] transition-[background-color,transform] cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-white"
                   >
                     {copiedPhone ? (
                       <>
@@ -612,22 +625,22 @@ export function ContactSection({
                   href={instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 text-deep-muted hover:text-white transition-colors py-1 focus-visible:outline-2 focus-visible:outline-white"
+                  className="flex items-center justify-between gap-3 text-deep-muted [@media(hover:hover)]:hover:text-white transition-colors py-1 focus:outline-none focus-visible:outline-2 focus-visible:outline-white"
                 >
-                  <span className="inline-flex items-center gap-2.5">
+                  <span className="inline-flex items-center gap-2">
                     <Instagram className="h-4 w-4 text-rose-soft shrink-0" aria-hidden="true" />
                     <span>{instagramHandle}</span>
                   </span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </a>
 
                 <a
                   href={mapsSearchUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-start justify-between gap-3 text-deep-muted hover:text-white transition-colors py-1 focus-visible:outline-2 focus-visible:outline-white"
+                  className="flex items-start justify-between gap-3 text-deep-muted [@media(hover:hover)]:hover:text-white transition-colors py-1 focus:outline-none focus-visible:outline-2 focus-visible:outline-white"
                 >
-                  <span className="inline-flex items-start gap-2.5">
+                  <span className="inline-flex items-start gap-2">
                     <MapPin className="h-4 w-4 text-turquoise-soft shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{addressFull}</span>
                   </span>
@@ -635,7 +648,7 @@ export function ContactSection({
                 </a>
               </div>
 
-              <p className="text-xs text-deep-muted border-t border-border-deep pt-4">
+              <p className="text-[11px] sm:text-xs text-deep-muted border-t border-border-deep pt-3">
                 {hoursNote}
               </p>
             </div>

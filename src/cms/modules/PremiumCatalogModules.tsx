@@ -25,7 +25,7 @@ import type {
   CmsVideo,
 } from '@/src/cms/types';
 import { cn } from '@/src/lib/cn';
-import { CmsModal } from '@/src/cms/components/CmsModal';
+import { CmsModal, ConfirmDialog } from '@/src/cms/components/CmsModal';
 
 // ---------------------------------------------------------------------------
 // 1. PRODUTOS (Exclusivo Premium — Exemplos Ilustrativos)
@@ -47,6 +47,7 @@ export function ProductsModule({
   const [catFilter, setCatFilter] = useState('todas');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<CmsProduct | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<CmsProduct | null>(null);
 
   const [name, setName] = useState('');
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? '');
@@ -149,52 +150,54 @@ export function ProductsModule({
 
   return (
     <div className="space-y-6">
-      <p className="text-xs text-muted">
-        Exemplos fictícios para demonstrar como a clínica pode exibir acessórios ou itens de
-        apoio no Plano Premium.
-      </p>
-
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative">
-            <Search className="h-3.5 w-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar produto..."
-              className="min-h-10 w-60 rounded-lg border border-border-subtle bg-white pl-9 pr-3 text-xs text-ink"
-            />
-          </div>
-
-          <select
-            value={catFilter}
-            onChange={(e) => setCatFilter(e.target.value)}
-            aria-label="Filtrar por categoria"
-            className="min-h-10 rounded-lg border border-border-subtle bg-white px-3 text-xs text-ink"
-          >
-            <option value="todas">Todas as categorias</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-0.5">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Produtos</h2>
+          <p className="text-xs text-muted">
+            Exemplos fictícios para demonstrar o catálogo de acessórios e apoio no Plano Premium.
+          </p>
         </div>
 
         <button
           type="button"
           onClick={() => openModal()}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-turquoise px-4 py-2 text-xs font-semibold text-white hover:bg-turquoise-vivid cursor-pointer whitespace-nowrap self-start"
+          className="inline-flex h-9 items-center gap-2 rounded-lg bg-turquoise px-4 text-xs font-semibold text-white hover:bg-turquoise-vivid cursor-pointer whitespace-nowrap self-start sm:self-auto"
         >
           <Plus className="h-4 w-4" />
           <span>Adicionar produto</span>
         </button>
       </div>
 
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative w-full sm:w-64">
+          <Search className="h-3.5 w-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar produto..."
+            className="h-9 w-full rounded-lg border border-border-subtle bg-white pl-9 pr-3 text-xs text-ink"
+          />
+        </div>
+
+        <select
+          value={catFilter}
+          onChange={(e) => setCatFilter(e.target.value)}
+          aria-label="Filtrar por categoria"
+          className="h-9 rounded-lg border border-border-subtle bg-white px-3 text-xs text-ink"
+        >
+          <option value="todas">Todas as categorias</option>
+          {categories.map((cat) => (
+            <option key={cat.id} value={cat.id}>
+              {cat.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-border-subtle bg-white p-12 text-center space-y-3">
-          <p className="font-display text-2xl font-semibold text-ink">Nenhum produto encontrado</p>
+          <p className="text-base font-semibold text-ink">Nenhum produto encontrado</p>
           <button
             type="button"
             onClick={() => openModal()}
@@ -205,20 +208,20 @@ export function ProductsModule({
           </button>
         </div>
       ) : (
-        <div className="rounded-xl border border-border-subtle bg-white divide-y divide-border-subtle shadow-[0_1px_2px_rgba(17,42,54,0.03)]">
+        <div className="rounded-xl border border-border-subtle bg-white divide-y divide-border-subtle">
           {filtered.map((prod) => {
             const catName =
               categories.find((c) => c.id === prod.categoryId)?.name ?? 'Sem categoria';
             return (
               <div
                 key={prod.id}
-                className="p-4 sm:px-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between hover:bg-canvas/40"
+                className="p-4 sm:px-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between hover:bg-[#fafbfc]"
               >
                 <div className="flex items-start gap-4 min-w-0">
                   <img
                     src={prod.image}
                     alt={prod.name}
-                    className="h-14 w-16 rounded-lg object-cover border border-border-subtle shrink-0"
+                    className="h-12 w-14 rounded-lg object-cover border border-border-subtle shrink-0"
                   />
                   <div className="space-y-1 min-w-0">
                     <p className="text-sm font-semibold text-ink">{prod.name}</p>
@@ -244,7 +247,7 @@ export function ProductsModule({
                         `Visibilidade de "${prod.name}" alterada.`,
                       )
                     }
-                    className="rounded-lg border border-border-subtle px-3 py-1.5 text-xs font-medium text-ink hover:bg-canvas cursor-pointer"
+                    className="rounded-lg border border-border-subtle bg-white px-3 py-1.5 text-xs font-medium text-ink hover:bg-[#f6f8f9] cursor-pointer"
                   >
                     {prod.active ? 'Visível' : 'Oculto'}
                   </button>
@@ -253,22 +256,16 @@ export function ProductsModule({
                     type="button"
                     onClick={() => openModal(prod)}
                     aria-label={`Editar ${prod.name}`}
-                    className="rounded-lg border border-border-subtle p-1.5 text-muted hover:text-ink cursor-pointer"
+                    className="rounded-lg border border-border-subtle bg-white p-1.5 text-muted hover:text-ink cursor-pointer"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => {
-                      onChange(
-                        products.filter((p) => p.id !== prod.id),
-                        `Produto "${prod.name}" removido.`,
-                      );
-                      onNotify('info', 'Produto removido', 'Catálogo atualizado.');
-                    }}
+                    onClick={() => setPendingDelete(prod)}
                     aria-label={`Excluir ${prod.name}`}
-                    className="rounded-lg border border-border-subtle p-1.5 text-muted hover:text-rose cursor-pointer"
+                    className="rounded-lg border border-border-subtle bg-white p-1.5 text-muted hover:text-rose cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -310,7 +307,7 @@ export function ProductsModule({
               alt="Prévia do produto"
               className="h-20 w-28 rounded-lg border border-border-subtle object-cover shrink-0"
             />
-            <label className="inline-flex items-center gap-2 rounded-lg border border-border-subtle bg-canvas px-3 py-2 text-xs font-medium text-ink hover:bg-surface cursor-pointer">
+            <label className="inline-flex items-center gap-2 rounded-lg border border-border-subtle bg-[#fafbfc] px-3 py-2 text-xs font-medium text-ink hover:bg-[#f3f5f7] cursor-pointer">
               <Upload className="h-3.5 w-3.5 text-turquoise" />
               <span>Escolher foto local</span>
               <input type="file" accept="image/*" onChange={handleImageUpload} className="sr-only" />
@@ -325,7 +322,7 @@ export function ProductsModule({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ex.: Meia Antiderrapante (Exemplo)"
-                className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+                className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
               />
             </div>
 
@@ -335,7 +332,7 @@ export function ProductsModule({
                 type="text"
                 value={priceStr}
                 onChange={(e) => setPriceStr(e.target.value)}
-                className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs font-mono tabular-nums text-ink"
+                className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs font-mono tabular-nums text-ink"
               />
             </div>
           </div>
@@ -346,7 +343,7 @@ export function ProductsModule({
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+                className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
               >
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -360,7 +357,7 @@ export function ProductsModule({
               <select
                 value={availability}
                 onChange={(e) => setAvailability(e.target.value as CmsProduct['availability'])}
-                className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+                className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
               >
                 <option value="Disponível">Disponível</option>
                 <option value="Sob encomenda">Sob encomenda</option>
@@ -375,11 +372,27 @@ export function ProductsModule({
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-lg border border-border-subtle bg-canvas p-3 text-xs text-ink"
+              className="w-full rounded-lg border border-border-subtle bg-[#fafbfc] p-3 text-xs text-ink"
             />
           </div>
         </form>
       </CmsModal>
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onClose={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (!pendingDelete) return;
+          onChange(
+            products.filter((p) => p.id !== pendingDelete.id),
+            `Produto "${pendingDelete.name}" removido.`,
+          );
+          onNotify('info', 'Produto removido', 'Catálogo atualizado.');
+        }}
+        title="Remover produto"
+        description={`Deseja remover "${pendingDelete?.name ?? ''}" do catálogo demonstrativo?`}
+        confirmLabel="Remover produto"
+      />
     </div>
   );
 }
@@ -406,6 +419,7 @@ export function CategoriesModule({
 }: CategoriesModuleProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<CmsCategory | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<CmsCategory | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [accent, setAccent] = useState<CmsCategory['accent']>('turquoise');
@@ -457,14 +471,18 @@ export function CategoriesModule({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted">
-          Organize os atendimentos, produtos e vídeos da clínica por área.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-0.5">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Categorias</h2>
+          <p className="text-xs text-muted">
+            Organize os atendimentos, produtos e vídeos da clínica por área.
+          </p>
+        </div>
+
         <button
           type="button"
           onClick={() => openModal()}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-turquoise px-4 py-2 text-xs font-semibold text-white hover:bg-turquoise-vivid cursor-pointer"
+          className="inline-flex h-9 items-center gap-2 rounded-lg bg-turquoise px-4 text-xs font-semibold text-white hover:bg-turquoise-vivid cursor-pointer self-start sm:self-auto"
         >
           <Plus className="h-4 w-4" />
           <span>Criar categoria</span>
@@ -473,7 +491,7 @@ export function CategoriesModule({
 
       {categories.length === 0 ? (
         <div className="rounded-xl border border-border-subtle bg-white p-12 text-center space-y-3">
-          <p className="font-display text-2xl font-semibold text-ink">Nenhuma categoria criada</p>
+          <p className="text-base font-semibold text-ink">Nenhuma categoria criada</p>
           <button
             type="button"
             onClick={() => openModal()}
@@ -493,7 +511,7 @@ export function CategoriesModule({
             return (
               <div
                 key={cat.id}
-                className="rounded-xl border border-border-subtle bg-white p-5 shadow-[0_1px_2px_rgba(17,42,54,0.03)] flex flex-col justify-between gap-4"
+                className="rounded-xl border border-border-subtle bg-white p-5 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
@@ -521,13 +539,7 @@ export function CategoriesModule({
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          onChange(
-                            categories.filter((c) => c.id !== cat.id),
-                            `Categoria "${cat.name}" removida.`,
-                          );
-                          onNotify('info', 'Categoria removida', 'Lista atualizada.');
-                        }}
+                        onClick={() => setPendingDelete(cat)}
                         aria-label={`Excluir ${cat.name}`}
                         className="rounded-lg border border-border-subtle p-1.5 text-muted hover:text-rose cursor-pointer"
                       >
@@ -583,7 +595,7 @@ export function CategoriesModule({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex.: Pilates para Gestantes"
-              className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+              className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
             />
           </div>
 
@@ -592,7 +604,7 @@ export function CategoriesModule({
             <select
               value={accent}
               onChange={(e) => setAccent(e.target.value as CmsCategory['accent'])}
-              className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+              className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
             >
               <option value="turquoise">Turquesa</option>
               <option value="rose">Rosa suave</option>
@@ -606,11 +618,27 @@ export function CategoriesModule({
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-lg border border-border-subtle bg-canvas p-3 text-xs text-ink"
+              className="w-full rounded-lg border border-border-subtle bg-[#fafbfc] p-3 text-xs text-ink"
             />
           </div>
         </form>
       </CmsModal>
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onClose={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (!pendingDelete) return;
+          onChange(
+            categories.filter((c) => c.id !== pendingDelete.id),
+            `Categoria "${pendingDelete.name}" removida.`,
+          );
+          onNotify('info', 'Categoria removida', 'Lista de categorias atualizada.');
+        }}
+        title="Remover categoria"
+        description={`Deseja excluir a categoria "${pendingDelete?.name ?? ''}"?`}
+        confirmLabel="Remover categoria"
+      />
     </div>
   );
 }
@@ -634,6 +662,7 @@ export function VideosModule({
   const [modalOpen, setModalOpen] = useState(false);
   const [previewVideo, setPreviewVideo] = useState<CmsVideo | null>(null);
   const [editing, setEditing] = useState<CmsVideo | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<CmsVideo | null>(null);
 
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
@@ -710,15 +739,18 @@ export function VideosModule({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted">
-          Gerencie os vídeos reais da clínica e adicione novos vídeos por link (YouTube, Vimeo
-          ou arquivo MP4).
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-0.5">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Vídeos</h2>
+          <p className="text-xs text-muted">
+            Gerencie os vídeos reais da clínica e adicione novos por link (YouTube, Vimeo ou MP4).
+          </p>
+        </div>
+
         <button
           type="button"
           onClick={() => openModal()}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-turquoise px-4 py-2 text-xs font-semibold text-white hover:bg-turquoise-vivid cursor-pointer"
+          className="inline-flex h-9 items-center gap-2 rounded-lg bg-turquoise px-4 text-xs font-semibold text-white hover:bg-turquoise-vivid cursor-pointer self-start sm:self-auto"
         >
           <Plus className="h-4 w-4" />
           <span>Adicionar vídeo por link</span>
@@ -727,7 +759,7 @@ export function VideosModule({
 
       {videos.length === 0 ? (
         <div className="rounded-xl border border-border-subtle bg-white p-12 text-center space-y-3">
-          <p className="font-display text-2xl font-semibold text-ink">Nenhum vídeo cadastrado</p>
+          <p className="text-base font-semibold text-ink">Nenhum vídeo cadastrado</p>
           <button
             type="button"
             onClick={() => openModal()}
@@ -738,14 +770,14 @@ export function VideosModule({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {videos.map((vid) => {
             const catName =
               categories.find((c) => c.id === vid.categoryId)?.name ?? 'Sem categoria';
             return (
               <article
                 key={vid.id}
-                className="rounded-xl border border-border-subtle bg-white p-5 shadow-[0_1px_2px_rgba(17,42,54,0.03)] flex flex-col justify-between gap-4"
+                className="rounded-xl border border-border-subtle bg-white p-5 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2 text-xs text-muted">
@@ -755,13 +787,13 @@ export function VideosModule({
                     </span>
                     <span
                       className={
-                        vid.active ? 'text-emerald-700 font-medium' : 'text-amber-700 font-medium'
+                        vid.active ? 'text-turquoise font-medium' : 'text-muted font-medium'
                       }
                     >
                       {vid.active ? 'Visível no site' : 'Oculto'}
                     </span>
                   </div>
-                  <h2 className="font-display text-2xl font-semibold text-ink">{vid.title}</h2>
+                  <h3 className="text-base font-semibold text-ink">{vid.title}</h3>
                   <p className="text-xs text-muted leading-relaxed">{vid.description}</p>
                 </div>
 
@@ -769,7 +801,7 @@ export function VideosModule({
                   <button
                     type="button"
                     onClick={() => setPreviewVideo(vid)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-canvas px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-[#fafbfc] px-3 py-1.5 text-xs font-medium text-ink hover:bg-[#f3f5f7] cursor-pointer"
                   >
                     <Play className="h-3.5 w-3.5 text-turquoise" />
                     <span>Assistir</span>
@@ -786,7 +818,7 @@ export function VideosModule({
                           `Vídeo "${vid.title}" ${vid.active ? 'ocultado' : 'ativado'}.`,
                         )
                       }
-                      className="rounded-lg border border-border-subtle px-2.5 py-1 text-[11px] font-medium text-ink hover:bg-canvas cursor-pointer"
+                      className="rounded-lg border border-border-subtle px-2.5 py-1 text-[11px] font-medium text-ink hover:bg-[#f6f8f9] cursor-pointer"
                     >
                       {vid.active ? 'Pausar' : 'Ativar'}
                     </button>
@@ -800,13 +832,7 @@ export function VideosModule({
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        onChange(
-                          videos.filter((v) => v.id !== vid.id),
-                          `Vídeo "${vid.title}" removido.`,
-                        );
-                        onNotify('info', 'Vídeo removido', 'Biblioteca atualizada.');
-                      }}
+                      onClick={() => setPendingDelete(vid)}
                       aria-label={`Excluir ${vid.title}`}
                       className="rounded-lg border border-border-subtle p-1.5 text-muted hover:text-rose cursor-pointer"
                     >
@@ -852,7 +878,7 @@ export function VideosModule({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex.: Orientação sobre RPG"
-              className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+              className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
             />
           </div>
 
@@ -863,7 +889,7 @@ export function VideosModule({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://www.youtube.com/watch?v=..."
-              className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+              className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
             />
           </div>
 
@@ -872,7 +898,7 @@ export function VideosModule({
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+              className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
             >
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
@@ -888,7 +914,7 @@ export function VideosModule({
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-lg border border-border-subtle bg-canvas p-3 text-xs text-ink"
+              className="w-full rounded-lg border border-border-subtle bg-[#fafbfc] p-3 text-xs text-ink"
             />
           </div>
 
@@ -929,7 +955,7 @@ export function VideosModule({
                 allowFullScreen
               />
             ) : (
-              <div className="rounded-lg border border-border-subtle bg-canvas p-6 text-center space-y-3">
+              <div className="rounded-lg border border-border-subtle bg-[#fafbfc] p-6 text-center space-y-3">
                 <p className="text-xs text-muted">Link externo cadastrado:</p>
                 <a
                   href={previewVideo.url}
@@ -945,6 +971,22 @@ export function VideosModule({
           </div>
         )}
       </CmsModal>
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onClose={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (!pendingDelete) return;
+          onChange(
+            videos.filter((v) => v.id !== pendingDelete.id),
+            `Vídeo "${pendingDelete.title}" removido.`,
+          );
+          onNotify('info', 'Vídeo removido', 'Biblioteca de vídeos atualizada.');
+        }}
+        title="Remover vídeo"
+        description={`Deseja excluir "${pendingDelete?.title ?? ''}" da biblioteca de vídeos?`}
+        confirmLabel="Remover vídeo"
+      />
     </div>
   );
 }

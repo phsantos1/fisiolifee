@@ -69,7 +69,7 @@ export function AdminLoginModal({
 
         {/* Credenciais pré-preenchidas (editáveis) */}
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 min-w-0">
             <label htmlFor="demo-admin-email" className="block text-xs font-medium text-ink">
               E-mail administrativo
             </label>
@@ -78,11 +78,11 @@ export function AdminLoginModal({
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="min-h-10 w-full rounded-lg border border-border-strong bg-canvas px-3 text-sm text-ink focus-visible:outline-2 focus-visible:outline-turquoise"
+              className="min-h-10 w-full min-w-0 rounded-lg border border-border-strong bg-canvas px-3 text-base sm:text-sm text-ink focus-visible:outline-2 focus-visible:outline-turquoise"
             />
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 min-w-0">
             <label htmlFor="demo-admin-pass" className="block text-xs font-medium text-ink">
               Senha demonstrativa
             </label>
@@ -92,7 +92,7 @@ export function AdminLoginModal({
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="min-h-10 w-full rounded-lg border border-border-strong bg-canvas pl-3 pr-9 text-sm text-ink focus-visible:outline-2 focus-visible:outline-turquoise"
+                className="min-h-10 w-full min-w-0 rounded-lg border border-border-strong bg-canvas pl-3 pr-9 text-base sm:text-sm text-ink focus-visible:outline-2 focus-visible:outline-turquoise"
               />
               <button
                 type="button"

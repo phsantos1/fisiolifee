@@ -96,7 +96,7 @@ export function PublicClinicWebsite({
   };
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="min-h-screen bg-canvas text-ink overflow-x-clip">
       <ScrollProgressBar />
 
       {/* Banners configuráveis no CMS (Topo do site) */}

@@ -14,10 +14,10 @@ import {
 import { isValidUrlOrLocalAsset, readImageFileAsDataUrl } from '@/src/cms/initialData';
 import type { CmsContactInfo, CmsPhoto, CmsSocialLink } from '@/src/cms/types';
 import { cn } from '@/src/lib/cn';
-import { CmsModal } from '@/src/cms/components/CmsModal';
+import { CmsModal, ConfirmDialog } from '@/src/cms/components/CmsModal';
 
 // ---------------------------------------------------------------------------
-// 1. GALERIA DE FOTOS (Miniaturas + Substituir + Adicionar)
+// 1. FOTOS E IMAGENS (Galeria limpa com origem no site, substituição e confirmação)
 // ---------------------------------------------------------------------------
 interface PhotosModuleProps {
   photos: CmsPhoto[];
@@ -29,6 +29,7 @@ export function PhotosModule({ photos, onChange, onNotify }: PhotosModuleProps) 
   const [filter, setFilter] = useState<'Todas' | CmsPhoto['category']>('Todas');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<CmsPhoto | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<CmsPhoto | null>(null);
 
   const [formTitle, setFormTitle] = useState('');
   const [formCaption, setFormCaption] = useState('');
@@ -38,6 +39,13 @@ export function PhotosModule({ photos, onChange, onNotify }: PhotosModuleProps) 
   const [formIsLocal, setFormIsLocal] = useState(false);
 
   const filtered = photos.filter((p) => (filter === 'Todas' ? true : p.category === filter));
+
+  const getUsageLabel = (photo: CmsPhoto) => {
+    if (photo.id === 'photo-team') return 'Seção Sobre · Equipe';
+    if (photo.category === 'Clientes em prática') return 'Galeria · Clientes';
+    if (photo.category === 'Aparelhos & Estúdio') return 'Galeria · Estúdio';
+    return 'Seção Equipe';
+  };
 
   const openAddModal = () => {
     setEditing(null);
@@ -143,48 +151,53 @@ export function PhotosModule({ photos, onChange, onNotify }: PhotosModuleProps) 
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div
-          role="tablist"
-          aria-label="Filtrar fotos"
-          className="inline-flex flex-wrap gap-1 rounded-lg border border-border-subtle bg-white p-1"
-        >
-          {(['Todas', 'Clientes em prática', 'Aparelhos & Estúdio', 'Equipe'] as const).map(
-            (cat) => (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={filter === cat}
-                onClick={() => setFilter(cat)}
-                className={cn(
-                  'rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap',
-                  filter === cat ? 'bg-turquoise text-white' : 'text-muted hover:text-ink',
-                )}
-              >
-                {cat}
-              </button>
-            ),
-          )}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-0.5">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Fotos e imagens</h2>
+          <p className="text-xs text-muted">
+            Substitua imagens por arquivos locais ou controle o que fica visível na galeria do site.
+          </p>
         </div>
 
         <button
           type="button"
           onClick={openAddModal}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-turquoise px-4 py-2 text-xs font-semibold text-white hover:bg-turquoise-vivid transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
+          className="inline-flex h-9 items-center gap-2 rounded-lg bg-turquoise px-4 text-xs font-semibold text-white hover:bg-turquoise-vivid transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Adicionar foto</span>
         </button>
       </div>
 
+      <div
+        role="tablist"
+        aria-label="Filtrar fotos"
+        className="inline-flex flex-wrap gap-1 rounded-lg border border-border-subtle bg-white p-0.5"
+      >
+        {(['Todas', 'Clientes em prática', 'Aparelhos & Estúdio', 'Equipe'] as const).map(
+          (cat) => (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={filter === cat}
+              onClick={() => setFilter(cat)}
+              className={cn(
+                'rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap',
+                filter === cat ? 'bg-turquoise text-white' : 'text-muted hover:text-ink',
+              )}
+            >
+              {cat}
+            </button>
+          ),
+        )}
+      </div>
+
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-border-subtle bg-white p-12 text-center space-y-3">
-          <p className="font-display text-2xl font-semibold text-ink">
-            Nenhuma foto nesta categoria
-          </p>
+          <p className="text-base font-semibold text-ink">Nenhuma foto nesta categoria</p>
           <p className="text-xs text-muted">
-            Envie uma foto do seu computador para aparecer aqui e na prévia do site.
+            Envie uma foto do seu computador ou celular para aparecer aqui e na prévia do site.
           </p>
           <button
             type="button"
@@ -200,10 +213,10 @@ export function PhotosModule({ photos, onChange, onNotify }: PhotosModuleProps) 
           {filtered.map((photo) => (
             <article
               key={photo.id}
-              className="rounded-xl border border-border-subtle bg-white overflow-hidden shadow-[0_1px_2px_rgba(17,42,54,0.03)] flex flex-col justify-between"
+              className="rounded-xl border border-border-subtle bg-white overflow-hidden flex flex-col justify-between"
             >
               <div>
-                <div className="aspect-[4/3] bg-canvas overflow-hidden">
+                <div className="aspect-[4/3] bg-[#f4f6f7] overflow-hidden border-b border-border-subtle">
                   <img
                     src={photo.src}
                     alt={photo.alt}
@@ -216,20 +229,20 @@ export function PhotosModule({ photos, onChange, onNotify }: PhotosModuleProps) 
                 </div>
                 <div className="p-4 space-y-1">
                   <div className="flex items-center justify-between gap-2 text-[11px] text-muted">
-                    <span>{photo.category}</span>
-                    <span className={photo.visible ? 'text-emerald-700 font-medium' : 'text-amber-700 font-medium'}>
+                    <span>{getUsageLabel(photo)}</span>
+                    <span className={photo.visible ? 'text-turquoise font-medium' : 'text-muted'}>
                       {photo.visible ? 'Visível' : 'Oculta'}
                     </span>
                   </div>
-                  <h2 className="text-sm font-semibold text-ink">{photo.title}</h2>
+                  <h3 className="text-sm font-semibold text-ink">{photo.title}</h3>
                   <p className="text-xs text-muted line-clamp-1">{photo.caption}</p>
                 </div>
               </div>
 
-              <div className="border-t border-border-subtle px-4 py-3 flex items-center justify-between gap-2 bg-canvas/45">
-                <label className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-white px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface cursor-pointer">
+              <div className="border-t border-border-subtle px-4 py-3 flex items-center justify-between gap-2 bg-[#fafbfc]">
+                <label className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-subtle bg-white px-3 text-xs font-medium text-ink hover:bg-[#f4f6f7] cursor-pointer">
                   <Upload className="h-3.5 w-3.5 text-turquoise" aria-hidden="true" />
-                  <span>Substituir</span>
+                  <span>Alterar imagem</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -243,7 +256,7 @@ export function PhotosModule({ photos, onChange, onNotify }: PhotosModuleProps) 
                     type="button"
                     onClick={() => openEditModal(photo)}
                     aria-label={`Editar ${photo.title}`}
-                    className="rounded-lg border border-border-subtle bg-white p-1.5 text-muted hover:text-ink cursor-pointer"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-white text-muted hover:text-ink cursor-pointer"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
@@ -258,7 +271,7 @@ export function PhotosModule({ photos, onChange, onNotify }: PhotosModuleProps) 
                       )
                     }
                     aria-label={photo.visible ? `Ocultar ${photo.title}` : `Mostrar ${photo.title}`}
-                    className="rounded-lg border border-border-subtle bg-white p-1.5 text-muted hover:text-ink cursor-pointer"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-white text-muted hover:text-ink cursor-pointer"
                   >
                     {photo.visible ? (
                       <Eye className="h-3.5 w-3.5" />
@@ -268,15 +281,9 @@ export function PhotosModule({ photos, onChange, onNotify }: PhotosModuleProps) 
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      onChange(
-                        photos.filter((p) => p.id !== photo.id),
-                        `Foto "${photo.title}" removida.`,
-                      );
-                      onNotify('info', 'Foto removida', 'A galeria foi atualizada.');
-                    }}
+                    onClick={() => setPendingDelete(photo)}
                     aria-label={`Remover ${photo.title}`}
-                    className="rounded-lg border border-border-subtle bg-white p-1.5 text-muted hover:text-rose cursor-pointer"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-white text-muted hover:text-rose cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -313,14 +320,14 @@ export function PhotosModule({ photos, onChange, onNotify }: PhotosModuleProps) 
       >
         <form id="cms-photo-form" onSubmit={handleSave} className="space-y-4">
           <div className="flex flex-col sm:flex-row gap-4 items-start">
-            <div className="w-full sm:w-40 aspect-[4/3] rounded-lg border border-border-subtle bg-canvas overflow-hidden shrink-0 flex items-center justify-center">
+            <div className="w-full sm:w-40 aspect-[4/3] rounded-lg border border-border-subtle bg-[#fafbfc] overflow-hidden shrink-0 flex items-center justify-center">
               {formSrc ? (
                 <img src={formSrc} alt="Prévia" className="h-full w-full object-cover" />
               ) : (
                 <span className="text-xs text-muted text-center px-2">Sem imagem</span>
               )}
             </div>
-            <label className="inline-flex items-center gap-2 rounded-lg border border-border-subtle bg-canvas px-3.5 py-2 text-xs font-medium text-ink hover:bg-surface cursor-pointer">
+            <label className="inline-flex items-center gap-2 rounded-lg border border-border-subtle bg-[#fafbfc] px-3.5 py-2 text-xs font-medium text-ink hover:bg-[#f3f5f7] cursor-pointer">
               <Upload className="h-3.5 w-3.5 text-turquoise" />
               <span>Escolher arquivo do computador</span>
               <input
@@ -340,7 +347,7 @@ export function PhotosModule({ photos, onChange, onNotify }: PhotosModuleProps) 
                 value={formTitle}
                 onChange={(e) => setFormTitle(e.target.value)}
                 placeholder="Ex.: Aula de Pilates no Cadillac"
-                className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+                className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
               />
             </div>
 
@@ -349,7 +356,7 @@ export function PhotosModule({ photos, onChange, onNotify }: PhotosModuleProps) 
               <select
                 value={formCategory}
                 onChange={(e) => setFormCategory(e.target.value as CmsPhoto['category'])}
-                className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+                className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
               >
                 <option value="Clientes em prática">Clientes em prática</option>
                 <option value="Aparelhos & Estúdio">Aparelhos &amp; Estúdio</option>
@@ -365,17 +372,33 @@ export function PhotosModule({ photos, onChange, onNotify }: PhotosModuleProps) 
               value={formCaption}
               onChange={(e) => setFormCaption(e.target.value)}
               placeholder="Descrição breve que aparece abaixo da foto"
-              className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+              className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
             />
           </div>
         </form>
       </CmsModal>
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onClose={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (!pendingDelete) return;
+          onChange(
+            photos.filter((p) => p.id !== pendingDelete.id),
+            `Foto "${pendingDelete.title}" removida.`,
+          );
+          onNotify('info', 'Foto removida', 'A galeria do site foi atualizada.');
+        }}
+        title="Remover foto"
+        description={`Deseja remover "${pendingDelete?.title ?? ''}" da galeria do site?`}
+        confirmLabel="Remover foto"
+      />
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// 2. CONTATO (Endereço, WhatsApp e Redes Sociais reunidos com clareza)
+// 2. CONTATO (Endereço, WhatsApp e Redes Sociais com visualização limpa)
 // ---------------------------------------------------------------------------
 interface ContactSectionProps {
   contact: CmsContactInfo;
@@ -397,6 +420,7 @@ export function ContactModule({
 
   const [socialModalOpen, setSocialModalOpen] = useState(false);
   const [editingSocial, setEditingSocial] = useState<CmsSocialLink | null>(null);
+  const [pendingDeleteSocial, setPendingDeleteSocial] = useState<CmsSocialLink | null>(null);
   const [network, setNetwork] = useState<CmsSocialLink['network']>('Instagram');
   const [handle, setHandle] = useState('');
   const [url, setUrl] = useState('');
@@ -468,10 +492,17 @@ export function ContactModule({
 
   return (
     <div className="space-y-6">
+      <div className="space-y-0.5">
+        <h2 className="text-xl font-semibold tracking-tight text-ink">Contato</h2>
+        <p className="text-xs text-muted">
+          Mantenha endereço, WhatsApp, horários e redes sociais sempre atualizados no site.
+        </p>
+      </div>
+
       <div
         role="tablist"
         aria-label="Opções de contato"
-        className="inline-flex gap-1 rounded-lg border border-border-subtle bg-white p-1"
+        className="inline-flex gap-1 rounded-lg border border-border-subtle bg-white p-0.5"
       >
         <button
           type="button"
@@ -503,7 +534,7 @@ export function ContactModule({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <form
             onSubmit={handleSaveContact}
-            className="lg:col-span-8 rounded-xl border border-border-subtle bg-white p-6 shadow-[0_1px_2px_rgba(17,42,54,0.03)] space-y-4"
+            className="lg:col-span-8 rounded-xl border border-border-subtle bg-white p-6 space-y-4"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
@@ -512,7 +543,7 @@ export function ContactModule({
                   type="text"
                   value={form.clinicName}
                   onChange={(e) => setForm({ ...form, clinicName: e.target.value })}
-                  className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+                  className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
                 />
               </div>
               <div className="space-y-1.5">
@@ -521,7 +552,7 @@ export function ContactModule({
                   type="text"
                   value={form.whatsappDisplay}
                   onChange={(e) => setForm({ ...form, whatsappDisplay: e.target.value })}
-                  className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink font-mono tabular-nums"
+                  className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink font-mono tabular-nums"
                 />
               </div>
               <div className="space-y-1.5">
@@ -530,7 +561,7 @@ export function ContactModule({
                   type="text"
                   value={form.streetAddress}
                   onChange={(e) => setForm({ ...form, streetAddress: e.target.value })}
-                  className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+                  className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
                 />
               </div>
               <div className="space-y-1.5">
@@ -539,7 +570,7 @@ export function ContactModule({
                   type="text"
                   value={form.cityState}
                   onChange={(e) => setForm({ ...form, cityState: e.target.value })}
-                  className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+                  className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
                 />
               </div>
             </div>
@@ -552,7 +583,7 @@ export function ContactModule({
                 type="text"
                 value={form.hoursNote}
                 onChange={(e) => setForm({ ...form, hoursNote: e.target.value })}
-                className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+                className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
               />
             </div>
 
@@ -564,15 +595,15 @@ export function ContactModule({
                 rows={3}
                 value={form.directGreeting}
                 onChange={(e) => setForm({ ...form, directGreeting: e.target.value })}
-                className="w-full rounded-lg border border-border-subtle bg-canvas p-3 text-xs text-ink"
+                className="w-full rounded-lg border border-border-subtle bg-[#fafbfc] p-3 text-xs text-ink"
               />
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-border-subtle pt-4">
+            <div className="flex justify-end gap-2.5 border-t border-border-subtle pt-4">
               <button
                 type="button"
                 onClick={() => setForm(contact)}
-                className="rounded-lg border border-border-subtle px-4 py-2 text-xs font-medium text-ink cursor-pointer"
+                className="rounded-lg border border-border-subtle px-4 py-2 text-xs font-medium text-ink hover:bg-[#f6f8f9] cursor-pointer"
               >
                 Desfazer
               </button>
@@ -585,8 +616,8 @@ export function ContactModule({
             </div>
           </form>
 
-          <aside className="lg:col-span-4 rounded-xl border border-border-subtle bg-white p-6 shadow-[0_1px_2px_rgba(17,42,54,0.03)] space-y-4 h-fit text-xs">
-            <p className="font-semibold text-ink">Como aparece para o paciente</p>
+          <aside className="lg:col-span-4 rounded-xl border border-border-subtle bg-white p-6 space-y-4 h-fit text-xs">
+            <p className="font-semibold text-ink">Prévia no rodapé</p>
             <div className="space-y-3 text-muted">
               <div className="flex items-start gap-2.5">
                 <MapPin className="h-4 w-4 text-rose shrink-0 mt-0.5" />
@@ -598,7 +629,9 @@ export function ContactModule({
                 <Phone className="h-4 w-4 text-turquoise shrink-0" />
                 <span className="font-mono tabular-nums text-ink">{form.whatsappDisplay}</span>
               </div>
-              <p className="rounded-lg bg-canvas p-3 leading-relaxed">{form.hoursNote}</p>
+              <p className="rounded-lg bg-[#fafbfc] border border-border-subtle p-3 leading-relaxed">
+                {form.hoursNote}
+              </p>
             </div>
           </aside>
         </div>
@@ -611,17 +644,17 @@ export function ContactModule({
             <button
               type="button"
               onClick={() => openSocialModal()}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-turquoise px-4 py-2 text-xs font-semibold text-white hover:bg-turquoise-vivid cursor-pointer"
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-turquoise px-4 text-xs font-semibold text-white hover:bg-turquoise-vivid cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Adicionar canal</span>
             </button>
           </div>
 
-          <div className="rounded-xl border border-border-subtle bg-white overflow-x-auto shadow-[0_1px_2px_rgba(17,42,54,0.03)]">
+          <div className="rounded-xl border border-border-subtle bg-white overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-border-subtle text-muted">
+                <tr className="border-b border-border-subtle bg-[#fafbfc] text-muted">
                   <th className="py-3 px-4 font-medium">Canal</th>
                   <th className="py-3 px-4 font-medium">Usuário</th>
                   <th className="py-3 px-4 font-medium">Link</th>
@@ -631,7 +664,7 @@ export function ContactModule({
               </thead>
               <tbody className="divide-y divide-border-subtle">
                 {socials.map((item) => (
-                  <tr key={item.id} className="hover:bg-canvas/50">
+                  <tr key={item.id} className="hover:bg-[#fafbfc]">
                     <td className="py-3.5 px-4 font-semibold text-ink whitespace-nowrap">
                       <span className="inline-flex items-center gap-2">
                         {item.network === 'Instagram' ? (
@@ -649,7 +682,7 @@ export function ContactModule({
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <span
                         className={
-                          item.active ? 'text-emerald-700 font-medium' : 'text-amber-700 font-medium'
+                          item.active ? 'text-turquoise font-medium' : 'text-muted font-medium'
                         }
                       >
                         {item.active ? 'Visível' : 'Oculto'}
@@ -666,7 +699,7 @@ export function ContactModule({
                             `Canal ${item.network} ${item.active ? 'ocultado' : 'ativado'}.`,
                           )
                         }
-                        className="rounded-lg border border-border-subtle px-2.5 py-1 text-[11px] font-medium text-ink hover:bg-canvas cursor-pointer"
+                        className="rounded-lg border border-border-subtle px-2.5 py-1 text-[11px] font-medium text-ink hover:bg-[#f6f8f9] cursor-pointer"
                       >
                         {item.active ? 'Ocultar' : 'Ativar'}
                       </button>
@@ -680,12 +713,7 @@ export function ContactModule({
                       </button>
                       <button
                         type="button"
-                        onClick={() =>
-                          onChangeSocials(
-                            socials.filter((s) => s.id !== item.id),
-                            `Canal ${item.network} removido.`,
-                          )
-                        }
+                        onClick={() => setPendingDeleteSocial(item)}
                         aria-label={`Excluir ${item.network}`}
                         className="rounded-lg border border-border-subtle p-1.5 text-muted hover:text-rose cursor-pointer align-middle"
                       >
@@ -730,7 +758,7 @@ export function ContactModule({
             <select
               value={network}
               onChange={(e) => setNetwork(e.target.value as CmsSocialLink['network'])}
-              className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+              className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
             >
               <option value="Instagram">Instagram</option>
               <option value="WhatsApp">WhatsApp</option>
@@ -746,7 +774,7 @@ export function ContactModule({
               value={handle}
               onChange={(e) => setHandle(e.target.value)}
               placeholder="@fisiolifeclinicaa_"
-              className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+              className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
             />
           </div>
           <div className="space-y-1.5">
@@ -756,11 +784,27 @@ export function ContactModule({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://www.instagram.com/..."
-              className="min-h-10 w-full rounded-lg border border-border-subtle bg-canvas px-3 text-xs text-ink"
+              className="min-h-10 w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 text-xs text-ink"
             />
           </div>
         </form>
       </CmsModal>
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteSocial)}
+        onClose={() => setPendingDeleteSocial(null)}
+        onConfirm={() => {
+          if (!pendingDeleteSocial) return;
+          onChangeSocials(
+            socials.filter((s) => s.id !== pendingDeleteSocial.id),
+            `Canal ${pendingDeleteSocial.network} removido.`,
+          );
+          onNotify('info', 'Canal removido', 'Redes sociais atualizadas.');
+        }}
+        title="Remover canal social"
+        description={`Deseja excluir o canal ${pendingDeleteSocial?.network ?? ''} (${pendingDeleteSocial?.handle ?? ''})?`}
+        confirmLabel="Remover"
+      />
     </div>
   );
 }

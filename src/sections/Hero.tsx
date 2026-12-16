@@ -139,7 +139,7 @@ export function Hero({
       <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
           {/* Coluna Esquerda: Proposta clara + 2 CTAs + Endereço */}
-          <div className="lg:col-span-7 flex flex-col justify-between py-2 lg:py-4">
+          <div className="lg:col-span-7 min-w-0 flex flex-col justify-between py-2 lg:py-4">
             <div className="space-y-6 sm:space-y-7">
               <div
                 data-hero-stagger
@@ -203,7 +203,7 @@ export function Hero({
                       section: 'hero',
                     })
                   }
-                  className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-white/35 bg-white/10 px-6 py-3 text-[15px] font-medium text-white whitespace-nowrap shrink-0 hover:bg-white/20 hover:border-white/60 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="inline-flex max-w-full min-h-12 items-center justify-center gap-2 rounded-full border border-white/35 bg-white/10 px-4 sm:px-6 py-3 text-sm sm:text-[15px] font-medium text-white text-center whitespace-normal sm:whitespace-nowrap shrink-0 hover:bg-white/20 hover:border-white/60 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <MessageCircle className="h-4 w-4 text-turquoise-soft" aria-hidden="true" />
                   <span>Falar direto no WhatsApp</span>
@@ -223,7 +223,7 @@ export function Hero({
           </div>
 
           {/* Coluna Direita: Vídeo real de boas-vindas e tour pela clínica + Borboletas 3D */}
-          <div className="lg:col-span-5 relative flex flex-col items-center lg:items-end">
+          <div className="lg:col-span-5 min-w-0 relative flex flex-col items-center lg:items-end">
             <ButterflyField preset="hero" variant="light" />
 
             <div

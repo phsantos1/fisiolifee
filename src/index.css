@@ -66,16 +66,34 @@
     background-color: var(--fl-canvas);
     color: var(--fl-ink);
     font-family: var(--font-sans);
+    max-width: 100%;
     overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  body {
+  body,
+  #root {
     margin: 0;
     background-color: var(--fl-canvas);
     color: var(--fl-ink);
+    max-width: 100%;
     overflow-x: clip;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  @media (max-width: 1023px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
   }
 
   h1,

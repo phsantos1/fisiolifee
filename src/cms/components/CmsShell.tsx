@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
+  ArrowLeft,
   BarChart3,
   CheckCircle2,
   ChevronsLeft,
@@ -17,11 +18,13 @@ import {
   Menu,
   MessageSquare,
   Package,
+  Palette,
   PenLine,
   Phone,
   Send,
   Settings,
   Stethoscope,
+  UserCog,
   Video,
   X,
 } from 'lucide-react';
@@ -35,11 +38,13 @@ import { CmsModal } from '@/src/cms/components/CmsModal';
 interface CmsShellProps {
   plan: PlanTier;
   activeModule: ModuleId;
+  canGoBack: boolean;
   pendingCount: number;
   toasts: ToastItem[];
   onDismissToast: (id: string) => void;
   onSelectPlan: (plan: PlanTier) => void;
   onSelectModule: (moduleId: ModuleId) => void;
+  onGoBack: () => void;
   onPublishNow: () => void;
   onOpenFullSite: () => void;
   children: ReactNode;
@@ -52,6 +57,8 @@ const MODULE_ICONS: Record<ModuleId, typeof LayoutDashboard> = {
   services: Stethoscope,
   contact: Phone,
   settings: Settings,
+  appearance: Palette,
+  profile: UserCog,
   products: Package,
   categories: FolderTree,
   videos: Video,
@@ -64,11 +71,13 @@ const MODULE_ICONS: Record<ModuleId, typeof LayoutDashboard> = {
 export function CmsShell({
   plan,
   activeModule,
+  canGoBack,
   pendingCount,
   toasts,
   onDismissToast,
   onSelectPlan,
   onSelectModule,
+  onGoBack,
   onPublishNow,
   onOpenFullSite,
   children,
@@ -77,8 +86,9 @@ export function CmsShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
 
-  const primaryModules = CMS_MODULES.filter((m) => m.tier === 'profissional');
-  const premiumModules = CMS_MODULES.filter((m) => m.tier === 'premium');
+  const gerenciamentoModules = CMS_MODULES.filter((m) => m.group === 'gerenciamento');
+  const configuracoesModules = CMS_MODULES.filter((m) => m.group === 'configuracoes');
+  const premiumModules = CMS_MODULES.filter((m) => m.group === 'premium');
   const currentModule =
     CMS_MODULES.find((m) => m.id === activeModule) ?? CMS_MODULES[0];
 
@@ -87,174 +97,196 @@ export function CmsShell({
     setMobileMenuOpen(false);
   };
 
-  const renderSidebarContent = (isCompact: boolean) => (
-    <div className="flex h-full flex-col justify-between bg-[#f3ede6] text-ink">
-      {/* Cabeçalho compacto da marca na Sidebar */}
-      <div className="px-3.5 pt-4 pb-2 flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => handleNavClick('overview')}
-          className={cn(
-            'flex items-center gap-2.5 min-w-0 rounded-lg px-1.5 py-1 hover:bg-white/60 transition-colors cursor-pointer',
-            isCompact && 'mx-auto',
-          )}
-          title="Fisio Life · Visão geral"
-        >
-          <img
-            src={CLINIC_CONFIG.assets.logo}
-            alt="Logotipo Fisio Life"
-            referrerPolicy="no-referrer"
-            className="h-8 w-8 shrink-0 rounded-md bg-white p-0.5 object-contain border border-border-subtle"
-          />
-          {!isCompact && (
-            <div className="text-left min-w-0">
-              <p className="font-display text-lg font-semibold leading-none text-ink truncate">
-                Fisio Life
-              </p>
-              <p className="mt-0.5 text-[11px] text-muted truncate">Formiga, MG</p>
-            </div>
-          )}
-        </button>
+  const renderNavItem = (
+    mod: (typeof CMS_MODULES)[number],
+    isCompact: boolean,
+    accent: 'turquoise' | 'rose' = 'turquoise',
+  ) => {
+    const Icon = MODULE_ICONS[mod.id];
+    const active = activeModule === mod.id;
 
-        {!isCompact && (
+    return (
+      <button
+        key={mod.id}
+        type="button"
+        onClick={() => handleNavClick(mod.id)}
+        title={isCompact ? mod.label : undefined}
+        className={cn(
+          'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-turquoise',
+          isCompact && 'justify-center px-2',
+          active
+            ? accent === 'rose'
+              ? 'bg-rose-soft/35 text-ink font-semibold'
+              : 'bg-turquoise-soft/45 text-ink font-semibold'
+            : 'text-muted font-medium hover:bg-[#f4f6f7] hover:text-ink',
+        )}
+      >
+        <Icon
+          className={cn(
+            'h-4 w-4 shrink-0 stroke-[1.75]',
+            active
+              ? accent === 'rose'
+                ? 'text-rose'
+                : 'text-turquoise'
+              : 'text-muted/85',
+          )}
+          aria-hidden="true"
+        />
+        {!isCompact && <span className="truncate">{mod.label}</span>}
+      </button>
+    );
+  };
+
+  const renderSidebarContent = (isCompact: boolean) => (
+    <div className="flex h-full flex-col justify-between bg-white text-ink">
+      {/* Cabeçalho discreto da marca */}
+      <div>
+        <div className="h-14 px-3.5 border-b border-border-subtle flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => setCollapsed(true)}
-            aria-label="Recolher barra lateral"
-            className="hidden lg:inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted hover:bg-white/80 hover:text-ink transition-colors cursor-pointer"
+            onClick={() => handleNavClick('overview')}
+            className={cn(
+              'flex items-center gap-2.5 min-w-0 rounded-lg px-1 py-1 hover:bg-[#f6f8f9] transition-colors cursor-pointer',
+              isCompact && 'mx-auto',
+            )}
+            title="Fisio Life · Visão geral"
           >
-            <ChevronsLeft className="h-4 w-4" />
+            <img
+              src={CLINIC_CONFIG.assets.logo}
+              alt="Logotipo Fisio Life"
+              referrerPolicy="no-referrer"
+              className="h-7 w-7 shrink-0 rounded-md bg-white object-contain border border-border-subtle"
+            />
+            {!isCompact && (
+              <div className="text-left min-w-0">
+                <p className="text-sm font-semibold tracking-tight leading-none text-ink truncate">
+                  Fisio Life
+                </p>
+                <p className="mt-0.5 text-[11px] text-muted truncate">Formiga, MG</p>
+              </div>
+            )}
           </button>
+
+          {!isCompact && (
+            <button
+              type="button"
+              onClick={() => setCollapsed(true)}
+              aria-label="Recolher barra lateral"
+              className="hidden lg:inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted hover:bg-[#f4f6f7] hover:text-ink transition-colors cursor-pointer"
+            >
+              <ChevronsLeft className="h-4 w-4 stroke-[1.75]" />
+            </button>
+          )}
+        </div>
+
+        {isCompact && (
+          <div className="hidden lg:flex justify-center pt-2">
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              aria-label="Expandir barra lateral"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:bg-[#f4f6f7] hover:text-ink transition-colors cursor-pointer"
+            >
+              <ChevronsRight className="h-4 w-4 stroke-[1.75]" />
+            </button>
+          </div>
         )}
       </div>
 
-      {isCompact && (
-        <div className="hidden lg:flex justify-center pb-1">
-          <button
-            type="button"
-            onClick={() => setCollapsed(false)}
-            aria-label="Expandir barra lateral"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:bg-white/80 hover:text-ink transition-colors cursor-pointer"
-          >
-            <ChevronsRight className="h-4 w-4" />
-          </button>
-        </div>
-      )}
-
-      {/* Menu de Navegação */}
+      {/* Menu agrupado minimalista */}
       <nav
         aria-label="Navegação do painel"
-        className="flex-1 overflow-y-auto px-3 py-3 space-y-5"
+        className="flex-1 overflow-y-auto px-3 py-4 space-y-5"
       >
-        <div className="space-y-1">
-          {primaryModules.map((mod) => {
-            const Icon = MODULE_ICONS[mod.id];
-            const active = activeModule === mod.id;
-            return (
-              <button
-                key={mod.id}
-                type="button"
-                onClick={() => handleNavClick(mod.id)}
-                title={isCompact ? mod.label : undefined}
-                className={cn(
-                  'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] transition-all cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-turquoise',
-                  isCompact && 'justify-center px-2',
-                  active
-                    ? 'bg-white text-ink font-semibold shadow-[0_1px_2px_rgba(17,42,54,0.06)] border border-border-subtle'
-                    : 'text-muted font-medium hover:bg-white/60 hover:text-ink border border-transparent',
-                )}
-              >
-                <Icon
-                  className={cn(
-                    'h-4 w-4 shrink-0',
-                    active ? 'text-turquoise' : 'text-muted',
-                  )}
-                  aria-hidden="true"
-                />
-                {!isCompact && <span className="truncate">{mod.label}</span>}
-              </button>
-            );
-          })}
+        <div className="space-y-0.5">
+          {!isCompact && (
+            <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted/75">
+              Gerenciamento
+            </p>
+          )}
+          {gerenciamentoModules.map((mod) => renderNavItem(mod, isCompact, 'turquoise'))}
         </div>
 
-        {/* Grupo Exclusivo Premium */}
+        <div className="space-y-0.5 pt-2 border-t border-border-subtle/70">
+          {!isCompact && (
+            <p className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted/75">
+              Configurações
+            </p>
+          )}
+          {configuracoesModules.map((mod) => renderNavItem(mod, isCompact, 'turquoise'))}
+        </div>
+
         {plan === 'premium' && (
-          <div className="space-y-1 border-t border-border-subtle pt-4">
+          <div className="space-y-0.5 pt-2 border-t border-border-subtle/70">
             {!isCompact && (
-              <div className="flex items-center justify-between px-3 pb-1.5">
-                <span className="text-[11px] font-medium text-rose">
+              <div className="flex items-center justify-between px-2.5 pb-1.5">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-rose">
                   Recursos Premium
                 </span>
-                <Crown className="h-3.5 w-3.5 text-rose" aria-hidden="true" />
+                <Crown className="h-3 w-3 text-rose" aria-hidden="true" />
               </div>
             )}
-
-            {premiumModules.map((mod) => {
-              const Icon = MODULE_ICONS[mod.id];
-              const active = activeModule === mod.id;
-              return (
-                <button
-                  key={mod.id}
-                  type="button"
-                  onClick={() => handleNavClick(mod.id)}
-                  title={isCompact ? mod.label : undefined}
-                  className={cn(
-                    'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[13px] transition-all cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-turquoise',
-                    isCompact && 'justify-center px-2',
-                    active
-                      ? 'bg-white text-ink font-semibold shadow-[0_1px_2px_rgba(17,42,54,0.06)] border border-rose/30'
-                      : 'text-muted font-medium hover:bg-white/60 hover:text-ink border border-transparent',
-                  )}
-                >
-                  <Icon
-                    className={cn(
-                      'h-4 w-4 shrink-0',
-                      active ? 'text-rose' : 'text-muted',
-                    )}
-                    aria-hidden="true"
-                  />
-                  {!isCompact && <span className="truncate">{mod.label}</span>}
-                </button>
-              );
-            })}
+            {premiumModules.map((mod) => renderNavItem(mod, isCompact, 'rose'))}
           </div>
         )}
       </nav>
 
-      {/* Rodapé suave com assinatura da marca + comparativo de planos */}
-      <div className="border-t border-border-subtle p-3 space-y-2.5">
+      {/* Rodapé discreto com comparador de planos + acesso rápido ao site */}
+      <div className="border-t border-border-subtle p-3 space-y-2">
         {!isCompact && (
           <button
             type="button"
             onClick={() => setCompareOpen(true)}
-            className="w-full rounded-lg border border-border-subtle bg-white/80 px-3 py-2 text-left hover:bg-white transition-colors cursor-pointer space-y-0.5"
+            className="w-full rounded-lg border border-border-subtle bg-[#fafbfc] px-3 py-2 text-left hover:bg-[#f3f5f7] transition-colors cursor-pointer"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-ink">
-                {PLAN_META[plan].shortName}
+              <span className="text-xs font-medium text-ink">
+                {PLAN_META[plan].name}
               </span>
-              <span className="font-mono text-[11px] font-medium text-turquoise tabular-nums">
+              <span
+                className={cn(
+                  'font-mono text-[11px] font-medium tabular-nums',
+                  plan === 'premium' ? 'text-rose' : 'text-turquoise',
+                )}
+              >
                 {PLAN_META[plan].priceLabel}
               </span>
             </div>
-            <p className="text-[11px] text-muted">Comparar planos</p>
+            <p className="mt-0.5 text-[11px] text-muted">
+              {plan === 'profissional' ? 'Comparar ou testar Premium' : 'Alterar plano demonstrado'}
+            </p>
           </button>
         )}
 
+        <button
+          type="button"
+          onClick={() => {
+            setMobileMenuOpen(false);
+            onOpenFullSite();
+          }}
+          title="Voltar ao site público"
+          className={cn(
+            'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-muted hover:bg-[#f4f6f7] hover:text-ink transition-colors cursor-pointer whitespace-nowrap',
+            isCompact && 'justify-center px-2',
+          )}
+        >
+          <ArrowLeft className="h-3.5 w-3.5 text-turquoise shrink-0" aria-hidden="true" />
+          {!isCompact && <span className="truncate">Voltar ao site</span>}
+        </button>
+
         <div
           className={cn(
-            'flex items-center gap-2.5 px-1.5 py-1',
+            'flex items-center gap-2 px-2 pt-1',
             isCompact && 'justify-center',
           )}
         >
           <div className="shrink-0" aria-hidden="true">
-            <Butterfly size={22} flapSpeed={1.1} variant="brand" intensity="gentle" />
+            <Butterfly size={18} flapSpeed={1.1} variant="brand" intensity="gentle" />
           </div>
           {!isCompact && (
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-ink truncate">Painel demonstrativo</p>
-              <p className="text-[11px] text-muted truncate">Salvo apenas no navegador</p>
-            </div>
+            <p className="text-[11px] text-muted truncate">
+              Demonstração local
+            </p>
           )}
         </div>
       </div>
@@ -262,12 +294,12 @@ export function CmsShell({
   );
 
   return (
-    <div className="min-h-screen bg-canvas text-ink flex flex-col lg:flex-row">
-      {/* Sidebar Desktop Clara e Compacta */}
+    <div className="min-h-screen bg-[#f9fafb] text-ink flex flex-col lg:flex-row overflow-x-clip">
+      {/* Sidebar Desktop Minimalista */}
       <aside
         className={cn(
           'hidden lg:block lg:shrink-0 lg:sticky lg:top-0 lg:h-screen border-r border-border-subtle transition-[width] duration-200',
-          collapsed ? 'lg:w-[76px]' : 'lg:w-[240px]',
+          collapsed ? 'lg:w-[72px]' : 'lg:w-[244px]',
         )}
       >
         {renderSidebarContent(collapsed)}
@@ -282,14 +314,14 @@ export function CmsShell({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 bg-[#112a36]/35"
+              className="fixed inset-0 bg-[#112a36]/30"
             />
             <motion.aside
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 w-[264px] max-w-[85vw] h-full shadow-xl border-r border-border-subtle"
+              className="relative z-10 w-[264px] max-w-[85vw] h-full border-r border-border-subtle bg-white"
             >
               <button
                 type="button"
@@ -305,92 +337,142 @@ export function CmsShell({
         )}
       </AnimatePresence>
 
-      {/* Área de Conteúdo Principal */}
+      {/* Área Principal */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Cabeçalho Minimalista e Funcional */}
-        <header className="sticky top-0 z-30 border-b border-border-subtle bg-canvas/95 backdrop-blur-xs px-5 py-3.5 sm:px-8">
-          <div className="mx-auto max-w-[1280px] flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
+        {/* Top Bar Minimalista */}
+        <header className="sticky top-0 z-30 h-auto min-h-14 border-b border-border-subtle bg-white/95 backdrop-blur-xs px-4 py-2.5 sm:px-8">
+          <div className="mx-auto max-w-[1260px] flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Abrir navegação"
-                className="inline-flex lg:hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-white text-ink hover:bg-surface"
+                className="inline-flex lg:hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-white text-ink hover:bg-[#f6f8f9]"
               >
                 <Menu className="h-4 w-4" />
               </button>
 
-              <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-ink truncate">
-                {currentModule.label}
-              </h1>
+              {canGoBack && (
+                <button
+                  type="button"
+                  onClick={onGoBack}
+                  aria-label="Voltar para a tela anterior do painel"
+                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border-subtle bg-white px-2.5 text-xs font-medium text-ink hover:bg-[#f6f8f9] transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5 text-turquoise" aria-hidden="true" />
+                  <span className="hidden xs:inline">Voltar</span>
+                </button>
+              )}
+
+              <div className="flex items-center gap-2.5 min-w-0">
+                <h1 className="text-sm sm:text-base font-semibold tracking-tight text-ink truncate">
+                  {currentModule.label}
+                </h1>
+                <span className="hidden md:inline text-border-strong">·</span>
+                <span className="hidden md:inline text-xs text-muted truncate">
+                  Fisio Life
+                </span>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-              {/* Seletor de Planos claro e direto */}
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              {/* Status discreto de publicação */}
+              <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-muted pr-1">
+                <span
+                  className={cn(
+                    'h-1.5 w-1.5 rounded-full',
+                    pendingCount > 0 ? 'bg-rose' : 'bg-turquoise',
+                  )}
+                  aria-hidden="true"
+                />
+                {pendingCount > 0 ? (
+                  <span className="tabular-nums">
+                    {pendingCount} {pendingCount === 1 ? 'alteração' : 'alterações'}
+                  </span>
+                ) : (
+                  <span>Publicado</span>
+                )}
+              </span>
+
+              {/* Seletor compacto de plano */}
               <div
                 role="group"
-                aria-label="Alternar plano demonstrado"
-                className="inline-flex items-center rounded-lg border border-border-subtle bg-white p-1 shadow-[0_1px_2px_rgba(17,42,54,0.03)]"
+                aria-label="Alternar plano"
+                className="hidden sm:inline-flex items-center rounded-lg border border-border-subtle bg-[#f7f8fa] p-0.5"
               >
                 <button
                   type="button"
                   onClick={() => onSelectPlan('profissional')}
                   aria-pressed={plan === 'profissional'}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors',
+                    'rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap',
                     plan === 'profissional'
-                      ? 'bg-turquoise text-white'
+                      ? 'bg-white text-ink shadow-[0_1px_2px_rgba(17,42,54,0.06)]'
                       : 'text-muted hover:text-ink',
                   )}
                 >
-                  <span>Profissional</span>
-                  <span className="font-mono tabular-nums opacity-90">R$ 997</span>
+                  Profissional
                 </button>
                 <button
                   type="button"
                   onClick={() => onSelectPlan('premium')}
                   aria-pressed={plan === 'premium'}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors',
+                    'inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap',
                     plan === 'premium'
-                      ? 'bg-rose text-white'
+                      ? 'bg-white text-rose shadow-[0_1px_2px_rgba(17,42,54,0.06)]'
                       : 'text-muted hover:text-ink',
                   )}
                 >
                   <Crown className="h-3 w-3" aria-hidden="true" />
                   <span>Premium</span>
-                  <span className="font-mono tabular-nums opacity-90">R$ 1.497</span>
                 </button>
               </div>
 
               <button
                 type="button"
                 onClick={onOpenFullSite}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border-subtle bg-white px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-surface transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-subtle bg-white px-3 text-xs font-medium text-ink hover:bg-[#f6f8f9] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <ExternalLink className="h-3.5 w-3.5 text-turquoise" aria-hidden="true" />
-                <span>Ver site</span>
+                <span className="hidden sm:inline">Ver site</span>
+                <span className="sm:hidden">Site</span>
               </button>
 
               <button
                 type="button"
                 onClick={onPublishNow}
-                className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-turquoise px-4 py-1.5 text-xs font-semibold text-white hover:bg-turquoise-vivid transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-turquoise px-3 sm:px-3.5 text-xs font-semibold text-white hover:bg-turquoise-vivid transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Send className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Publicar</span>
                 {pendingCount > 0 && (
-                  <span className="font-mono tabular-nums rounded bg-white/25 px-1.5 py-0.5 text-[10px]">
-                    {pendingCount}
+                  <span className="font-mono tabular-nums text-[10px] opacity-90">
+                    ({pendingCount})
                   </span>
                 )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleNavClick('profile')}
+                aria-label="Perfil e acesso"
+                title="Perfil e acesso"
+                className={cn(
+                  'hidden sm:inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-xs font-semibold transition-colors cursor-pointer',
+                  activeModule === 'profile'
+                    ? 'border-turquoise bg-turquoise-soft/40 text-turquoise'
+                    : 'border-border-subtle bg-white text-ink hover:bg-[#f6f8f9]',
+                )}
+              >
+                FL
               </button>
             </div>
           </div>
         </header>
 
-        {/* Área Interna com Espaçamento Generoso */}
-        <main className="flex-1 w-full mx-auto max-w-[1280px] px-5 py-7 sm:px-8 sm:py-9">
+        {/* Área Interna */}
+        <main className="flex-1 w-full min-w-0 mx-auto max-w-[1260px] px-4 py-6 sm:px-8 sm:py-8">
           {children}
         </main>
       </div>
@@ -404,12 +486,12 @@ export function CmsShell({
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
-              initial={{ opacity: 0, y: 12, scale: 0.98 }}
+              initial={{ opacity: 0, y: 10, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.98 }}
               transition={{ duration: 0.16 }}
               className={cn(
-                'pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-md bg-white',
+                'pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-sm bg-white',
                 toast.type === 'success' && 'border-emerald-600/30',
                 toast.type === 'error' && 'border-rose/50',
                 toast.type === 'info' && 'border-turquoise/35',
@@ -446,7 +528,7 @@ export function CmsShell({
         open={compareOpen}
         onClose={() => setCompareOpen(false)}
         title="Comparar planos da Fisio Life"
-        subtitle="Alterne entre as duas versões para mostrar ao cliente o que muda em cada plano."
+        subtitle="Alterne entre Profissional e Premium para apresentar os recursos de cada versão."
         size="xl"
       >
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -459,17 +541,17 @@ export function CmsShell({
                 className={cn(
                   'rounded-xl border p-5 flex flex-col justify-between gap-5',
                   tier === 'premium'
-                    ? 'border-rose/35 bg-rose-soft/15'
-                    : 'border-border-subtle bg-canvas/70',
+                    ? 'border-rose/35 bg-rose-soft/10'
+                    : 'border-border-subtle bg-[#fafbfc]',
                 )}
               >
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-2 border-b border-border-subtle pb-3">
                     <div>
-                      <h3 className="text-base font-semibold text-ink">{meta.name}</h3>
+                      <h3 className="text-sm font-semibold text-ink">{meta.name}</h3>
                       <p className="mt-0.5 text-xs text-muted">{meta.summary}</p>
                     </div>
-                    <span className="font-mono text-lg font-semibold text-ink tabular-nums shrink-0">
+                    <span className="font-mono text-base font-semibold text-ink tabular-nums shrink-0">
                       {meta.priceLabel}
                     </span>
                   </div>
